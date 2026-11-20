@@ -7,9 +7,19 @@
       "asset_match": "Questie-v.*\\.zip"
     },
     {
-      "name": "Bagnon",
+      "name": "Auctionator",
       "source": "wago",
-      "slug": "bagnon"
+      "slug": "auctionator"
+    },
+    {
+      "name": "Postal",
+      "source": "wago",
+      "slug": "postal"
+    },
+    {
+      "name": "Baganator",
+      "source": "wago",
+      "slug": "baganator"
     }
   ]
 }
