@@ -1,0 +1,15 @@
+# Ignore the entire WoW client by default
+*
+
+# Allow repo config and scripts
+!.gitignore
+!addons.json
+!sync.ps1
+!sync.sh
+
+# Track WTF (macros, keybinds, SavedVariables), ignore large/noisy cache files
+!/WTF/
+!/WTF/**
+WTF/**/SavedVariables/*.bak
+WTF/**/cache.md5
+WTF/**/chat-cache.txt
