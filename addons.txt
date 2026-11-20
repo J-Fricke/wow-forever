@@ -1,0 +1,7 @@
+# Core & Questing
+github:Questie/Questie
+
+# AH Day Trading & Inventory
+github:Auctionator/Auctionator
+github:brittyazel/Postal
+github:Baganator/Baganator
