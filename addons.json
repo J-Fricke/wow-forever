@@ -1,0 +1,15 @@
+{
+  "addons": [
+    {
+      "name": "Questie",
+      "source": "github",
+      "repo": "Questie/Questie",
+      "asset_match": "Questie-v.*\\.zip"
+    },
+    {
+      "name": "Bagnon",
+      "source": "wago",
+      "slug": "bagnon"
+    }
+  ]
+}
