@@ -1,7 +1,7 @@
 # WoW: Forever — Protection Warrior Leveling & Keybind Guide
 
 A zero-stance-dance Protection Warrior setup built around **Defensive Stance** permanence, off-GCD **Shield Block** macros, and a streamlined `1–5` + 2 Mouse Button (`Shift` modifier) keybind layout.
-
+https://wowforevertalent.com/warrior/?wft-order=212212212212212223223223224224232232221221221242234234234231252221221211211263263263263263272113113113113113123123123123123133133133132134134134134142134#b=1~beta-20261105-c929bf89~warrior~60~00000000000000000-050501350100000000-250532120301001051
 ---
 
 ## 1. Core Mechanics & Rage Priority Rules
