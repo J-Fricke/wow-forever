@@ -1,7 +1,7 @@
 # WoW: Forever — Elemental Shaman Leveling & Keybind Guide
 
 A streamlined, mana-sustainable Elemental Shaman setup built around high-mobility Shock kiting, Clearcasting (`Elemental Focus`) procs, and minimal-bloat keybinds (`1–5` + 2 Mouse Buttons + `Shift` modifiers).
-[takents build](https://wowforevertalent.com/shaman/#b=1~beta-20261105-c929bf89~shaman~60~5505311001001351-054000000000000000-0532000010000000)
+[Talents build](https://wowforevertalent.com/shaman/#b=1~beta-20261105-c929bf89~shaman~60~5505311001001351-054000000000000000-0532000010000000)
 ---
 
 ## 1. Core Mechanics & Downranking Rules
