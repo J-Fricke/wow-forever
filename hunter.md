@@ -1,9 +1,8 @@
-[Talents](://wowforevertalent.com/hunter/#b=1~beta-20261105-c929bf89~)
-
 # Beast Mastery Hunter — WoW Forever Keybind & Macro Optimization (31/16/4)
 
-**Build:** [31/16/4 Beast Mastery](https://wowforevertalent.com)  
-**Control Philosophy:** Hunter rotation and utility live on `1`–`5`, `Mouse 4/5`, and `Shift` modifiers; all active pet commands stay separated on `Ctrl+1`–`Ctrl+0`.
+* **Spec:** Beast Mastery (31 / 16 / 4)
+* **Talent Calculator:** <https://wowforevertalent.com/hunter/#b=1~beta-20261105-c929bf89~hunter~60~5321021505101131-0053052001000000-400000000000000000>
+* **Control Philosophy:** Hunter rotation and utility live on `1`–`5`, `Mouse 4/5`, and `Shift` modifiers; all active pet commands stay separated on `Ctrl+1`–`Ctrl+0`.
 
 ---
 
@@ -25,7 +24,7 @@ Shared-cooldown abilities are paired on the same key (`Base` vs. `Shift + Key`) 
 
 ## 2. Pet Bar Optimization (`Ctrl+1` – `Ctrl+0`)
 
-WoW Forever pets have **4 active ability slots** (`Ctrl+4` to `Ctrl+7`) alongside the 3 command slots (`Ctrl+1` to `Ctrl+3`) and 3 stance slots (`Ctrl+8` to `Ctrl+0`). Because `Ctrl+1` through `Ctrl+5` are the easiest to reach without looking, reorder your pet's trained abilities in the spellbook/pet bar as follows:
+WoW Forever pets have **4 active ability slots** (`Ctrl+4` to `Ctrl+7`) alongside the 3 command slots (`Ctrl+1` to `Ctrl+3`) and 3 stance slots (`Ctrl+8` to `Ctrl+0`). Reorder your pet's trained abilities on the bar so high-priority manual buttons sit on your easiest `Ctrl` reaches:
 
 | Keybind | Pet Bar Slot | Recommended Assignment | Auto-Cast Setting & Usage |
 | :--- | :--- | :--- | :--- |
@@ -34,7 +33,7 @@ WoW Forever pets have **4 active ability slots** (`Ctrl+4` to `Ctrl+7`) alongsid
 | **`Ctrl + 3`** | Command 3 | **Stay** | **Manual.** Hold pet at choke points or off-tank position. |
 | **`Ctrl + 4`** | Ability 1 | **Growl** *(Taunt)* | **Auto-Cast ON** solo / **OFF** in dungeons. Keeping Growl on `Ctrl+4` lets you force-taunt loose mobs off yourself immediately. |
 | **`Ctrl + 5`** | Ability 2 | **Dash / Dive** *(or Charge)* | **Auto-Cast OFF.** Trigger manually when swapping targets or opening on a distant mob so your pet doesn't waste the cooldown on trivial steps. |
-| **`Ctrl + 6`** | Ability 3 | **Family Special / Utility** | **Situational.** e.g., *Demoralizing Screech*, *Swipe*, *Furious Howl*, *Trickster's Dance*, or *Cower* (Auto-Cast ON for DPS/threat reduction, OFF for CC/situational). |
+| **`Ctrl + 6`** | Ability 3 | **Family Special / Utility** | **Situational.** e.g., *Demoralizing Screech*, *Swipe*, *Furious Howl*, *Trickster's Dance*, or *Cower*. |
 | **`Ctrl + 7`** | Ability 4 | **Bite / Claw** *(Focus Dump)* | **Auto-Cast ON.** Leave on auto-cast so your pet continuously dumps regenerating Focus without requiring manual spam. |
 | **`Ctrl + 8`** | Stance 1 | **Aggressive** | Avoid in dungeons. |
 | **`Ctrl + 9`** | Stance 2 | **Defensive** | Default solo leveling stance. |
@@ -79,7 +78,7 @@ Triggers **Bestial Wrath** (Lv 40) on base press and **Rapid Fire** (Lv 26) on `
 ```
 
 ### 5. Aspect Weaver & Feign Trap (`Mouse 5`)
-Alternates **Aspect of the Hawk** and **Aspect of the Cheetah** on base press. Holding `Shift` drops combat with **Feign Death** (Lv 30) in combat and drops **Freezing Trap** once out of combat. *(Remember to tap `Ctrl+2` Follow before Feigning so your pet doesn't keep you in combat).*
+Alternates **Aspect of the Hawk** and **Aspect of the Cheetah** on base press. Holding `Shift` drops combat with **Feign Death** (Lv 30) in combat and drops **Freezing Trap** once out of combat. *(Tap `Ctrl+2` Follow before Feigning so your pet doesn't keep you in combat).*
 ```text
 #showtooltip
 /cast [mod:shift,combat] Feign Death; [mod:shift,nocombat] Freezing Trap
