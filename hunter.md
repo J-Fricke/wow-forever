@@ -1,1 +1,1 @@
-[Talents](https://wowforevertalent.com/hunter/#b=1~beta-20261105-c929bf89~hunter~60~5221001505101251-0050550001000000-400000000000000000)
+[Talents](://wowforevertalent.com/hunter/#b=1~beta-20261105-c929bf89~)
