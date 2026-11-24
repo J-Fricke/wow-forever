@@ -1,11 +1,19 @@
 # Ignore the entire WoW client by default
 *
 
-# Allow repo config and scripts
+# Allow repo config, manifests, and scripts
 !.gitignore
+!addons.txt
 !addons.json
 !sync.ps1
 !sync.sh
+
+# Allow documentation and class macro markdown files
+!README.md
+!DEPLOY.md
+!GOLD.md
+!macros/
+!macros/**
 
 # Track WTF (macros, keybinds, SavedVariables), ignore large/noisy cache files
 !/WTF/
