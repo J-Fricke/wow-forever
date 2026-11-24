@@ -1,9 +1,13 @@
-# Core WoW: Forever Suite (GitHub Releases — No API Key Needed)
+# Core UI & Questing Suite (Replaces Questie, Dungeon Journal, What's Training)
 github:naowh-gaming/NaowhForever
-github:Jordanburch101/road-to-sixty
 
-# Mail, Bags & Lua Error Handling
+# AH Day Trading, Mail & Inventory (Supports GOLD.md Shopping Lists)
+github:Auctionator/Auctionator
 github:brittyazel/Postal
 github:Baganator/Baganator
-github:funkehdude/BugSack
-github:funkehdude/BugGrabber
+
+# Optional Route & Error Utilities (Uncomment anytime)
+# github:Jordanburch101/road-to-sixty
+# github:funkehdude/BugSack
+# github:funkehdude/BugGrabber
+
