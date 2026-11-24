@@ -1,7 +1,9 @@
-# Core & Questing
-github:Questie/Questie
+# Core WoW: Forever Suite (GitHub Releases — No API Key Needed)
+github:naowh-gaming/NaowhForever
+github:Jordanburch101/road-to-sixty
 
-# AH Day Trading & Inventory
-github:Auctionator/Auctionator
+# Mail, Bags & Lua Error Handling
 github:brittyazel/Postal
 github:Baganator/Baganator
+github:funkehdude/BugSack
+github:funkehdude/BugGrabber
