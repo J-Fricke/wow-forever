@@ -1,88 +1,126 @@
--- AudioToggle addon v1.1
--- Toggles between two audio device/volume configurations
--- Default: Device 1 at 0.05 volume (headset)
--- TV: Device 2 at 0.30 volume (Samsung TV)
+-- AudioToggle addon v1.2
+-- Toggles between two audio output device/volume profiles
+-- Profile 1: Headset (output device 1, default volume 0.05)
+-- Profile 2: TV      (output device 2, default volume 0.30)
 
-local DEFAULT_DEVICE = 1
-local DEFAULT_VOLUME = 0.05
-local ALT_DEVICE = 2
-local ALT_VOLUME = 0.30
+local ADDON_NAME = ...
+local PREFIX = "|cFF87CEEB[AudioToggle]|r "
 
--- Initialize saved variables
-if not AudioToggleDB then
-    AudioToggleDB = {
-        currentDevice = DEFAULT_DEVICE,
-        currentVolume = DEFAULT_VOLUME,
-    }
+local PROFILES = {
+    [1] = { name = "Headset", device = 1, defaultVolume = 0.05 },
+    [2] = { name = "TV",      device = 2, defaultVolume = 0.30 },
+}
+
+local db -- set on ADDON_LOADED, once SavedVariables are available
+
+local function Print(msg)
+    print(PREFIX .. msg)
 end
 
--- Get current audio settings from slider
-local function GetCurrentVolume()
-    local volume = tonumber(GetCVar("Sound_MasterVolume"))
-    return volume or AudioToggleDB.currentVolume
-end
-
--- Toggle between two audio configurations
-local function ToggleAudio()
-    if AudioToggleDB.currentDevice == DEFAULT_DEVICE then
-        -- Switch to TV
-        AudioToggleDB.currentDevice = ALT_DEVICE
-        AudioToggleDB.currentVolume = ALT_VOLUME
-    else
-        -- Switch back to headset
-        AudioToggleDB.currentDevice = DEFAULT_DEVICE
-        AudioToggleDB.currentVolume = DEFAULT_VOLUME
+local function DeviceName(index)
+    if Sound_GameSystem_GetOutputDriverNameByIndex then
+        return Sound_GameSystem_GetOutputDriverNameByIndex(index) or ("Device " .. index)
     end
-    
-    -- Apply settings
-    SetCVar("Sound_MasterVolume", AudioToggleDB.currentVolume)
+    return "Device " .. index
+end
+
+local function ShowStatus()
+    local profile = PROFILES[db.profile]
+    Print(string.format("%s (%s) - Volume: %.2f",
+        profile.name, DeviceName(profile.device), db.volumes[db.profile]))
+end
+
+-- Apply the current profile: output device + master volume
+local function ApplyProfile()
+    local profile = PROFILES[db.profile]
+    local currentDevice = tonumber(GetCVar("Sound_OutputDriverIndex"))
+
+    SetCVar("Sound_MasterVolume", db.volumes[db.profile])
+
+    if currentDevice ~= profile.device then
+        SetCVar("Sound_OutputDriverIndex", profile.device)
+        -- Device changes only take effect after the sound system restarts
+        if Sound_GameSystem_RestartSoundSystem then
+            Sound_GameSystem_RestartSoundSystem()
+        else
+            Print("Sound restart API unavailable; device change applies after /reload.")
+        end
+    end
+end
+
+local function ToggleAudio()
+    db.profile = (db.profile == 1) and 2 or 1
+    ApplyProfile()
     ShowStatus()
 end
 
--- Set volume for specific device
-local function SetDeviceVolume(volume)
-    if volume and tonumber(volume) then
-        AudioToggleDB.currentVolume = tonumber(volume)
-        SetCVar("Sound_MasterVolume", AudioToggleDB.currentVolume)
-        print("|cFF87CEEB[AudioToggle]|r Volume set to: " .. AudioToggleDB.currentVolume)
-    else
-        print("|cFF87CEEB[AudioToggle]|r Usage: /at set <volume>")
+local function SetVolume(arg)
+    local volume = tonumber(arg)
+    if not volume or volume < 0 or volume > 1 then
+        Print("Usage: /at set <volume 0.0-1.0>")
+        return
     end
+    db.volumes[db.profile] = volume
+    SetCVar("Sound_MasterVolume", volume)
+    ShowStatus()
 end
 
--- Show current status
-function ShowStatus()
-    local deviceName = (AudioToggleDB.currentDevice == DEFAULT_DEVICE) and "Headset (Device 1)" or "TV (Device 2)"
-    print("|cFF87CEEB[AudioToggle]|r " .. deviceName .. " - Volume: " .. AudioToggleDB.currentVolume)
+-- Save the in-game volume slider value into the current profile
+local function SyncFromSlider()
+    local volume = tonumber(GetCVar("Sound_MasterVolume"))
+    if volume then
+        db.volumes[db.profile] = volume
+    end
+    ShowStatus()
 end
 
--- Update volume from audio slider
-local function UpdateFromSlider()
-    AudioToggleDB.currentVolume = GetCurrentVolume()
-    print("|cFF87CEEB[AudioToggle]|r Volume updated from slider: " .. AudioToggleDB.currentVolume)
+local function ShowHelp()
+    Print("Commands:")
+    print("  /at              - Toggle audio (Headset <-> TV)")
+    print("  /at status       - Show current settings")
+    print("  /at set <vol>    - Set volume for current profile (0.0 to 1.0)")
+    print("  /at sync         - Save audio slider volume to current profile")
 end
 
--- Slash command handler
 SLASH_AUDIOTOGGLE1 = "/at"
 SlashCmdList["AUDIOTOGGLE"] = function(msg)
-    if msg == "" then
+    msg = strtrim(msg or ""):lower()
+    local cmd, arg = msg:match("^(%S*)%s*(.-)$")
+    if cmd == "" then
         ToggleAudio()
-    elseif msg == "status" then
+    elseif cmd == "status" then
         ShowStatus()
-    elseif msg:sub(1, 3) == "set" then
-        local volume = msg:sub(5)
-        SetDeviceVolume(volume)
-    elseif msg == "sync" then
-        UpdateFromSlider()
+    elseif cmd == "set" then
+        SetVolume(arg)
+    elseif cmd == "sync" then
+        SyncFromSlider()
     else
-        print("|cFF87CEEB[AudioToggle]|r Commands:")
-        print("  /at              - Toggle audio (Headset <-> TV)")
-        print("  /at status       - Show current settings")
-        print("  /at set <vol>    - Set volume (0.0 to 1.0)")
-        print("  /at sync         - Sync from audio slider")
+        ShowHelp()
     end
 end
 
--- Initialize
-print("|cFF87CEEB[AudioToggle]|r Loaded v1.1")
-ShowStatus()
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
+frame:SetScript("OnEvent", function(self, event, name)
+    if name ~= ADDON_NAME then return end
+    self:UnregisterEvent("ADDON_LOADED")
+
+    AudioToggleDB = AudioToggleDB or {}
+    db = AudioToggleDB
+
+    -- Migrate v1.1 data (currentDevice/currentVolume)
+    if db.currentDevice then
+        db.profile = (db.currentDevice == PROFILES[2].device) and 2 or 1
+        db.volumes = { [db.profile] = db.currentVolume }
+        db.currentDevice, db.currentVolume = nil, nil
+    end
+
+    db.profile = PROFILES[db.profile] and db.profile or 1
+    db.volumes = db.volumes or {}
+    for i, profile in ipairs(PROFILES) do
+        db.volumes[i] = db.volumes[i] or profile.defaultVolume
+    end
+
+    Print("Loaded v1.2")
+    ShowStatus()
+end)

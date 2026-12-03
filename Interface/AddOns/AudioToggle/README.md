@@ -41,11 +41,16 @@ Quick audio device and volume toggle for switching between headset and speaker c
 ## Settings
 
 Saved settings are stored per-character in `AudioToggleDB`:
-- `currentDevice` - Active device (1 or 2)
-- `currentVolume` - Current volume level
+- `profile` - Active profile (1 = Headset, 2 = TV)
+- `volumes` - Saved volume per profile (`/at set` and `/at sync` update the active one)
 
 ## Version History
 
+- **v1.2** - Bug fixes
+  - Toggle now actually switches the output device (`Sound_OutputDriverIndex` + sound system restart)
+  - Saved settings load correctly (init on `ADDON_LOADED`)
+  - Volume is remembered per profile instead of being reset on toggle
+  - No global functions leaked
 - **v1.1** - Initial release
   - Toggle between two audio profiles
   - Persistent saved settings
