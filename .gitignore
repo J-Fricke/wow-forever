@@ -18,6 +18,8 @@
 !/Interface/AddOns/
 !/Interface/AddOns/AudioToggle/
 !/Interface/AddOns/AudioToggle/**
+!/Interface/AddOns/GrimlightAuctions_Plus/
+!/Interface/AddOns/GrimlightAuctions_Plus/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -31,3 +33,4 @@ Thumbs.db
 # Ignore CurseForge managed addons (auto-updated)
 Interface/AddOns/*/
 !Interface/AddOns/AudioToggle/
+!Interface/AddOns/GrimlightAuctions_Plus/
