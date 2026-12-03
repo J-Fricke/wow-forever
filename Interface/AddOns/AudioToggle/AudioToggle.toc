@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Audio Toggle
+## Author: J-Fricke
+## Notes: Quick audio device and volume toggle for headset/speaker switching
+## Version: 1.1
+## SavedVariablesPerCharacter: AudioToggleDB
+
+AudioToggle.lua

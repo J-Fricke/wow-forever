@@ -3,21 +3,31 @@
 
 # Allow repo config, manifests, and scripts
 !.gitignore
-!addons.txt
 !addons.json
 !sync.ps1
 !sync.sh
 
-# Allow documentation and class macro markdown files
+# Allow documentation
 !README.md
-!DEPLOY.md
-!GOLD.md
-!macros/
-!macros/**
+!ADDON-DEV.md
+!deploy.md
+!*.md
 
-# Track WTF (macros, keybinds, SavedVariables), ignore large/noisy cache files
-!/WTF/
-!/WTF/**
-WTF/**/SavedVariables/*.bak
-WTF/**/cache.md5
-WTF/**/chat-cache.txt
+# Allow addon source code
+!/Interface/
+!/Interface/AddOns/
+!/Interface/AddOns/AudioToggle/
+!/Interface/AddOns/AudioToggle/**
+!/Interface/Fonts/
+
+# Ignore game-generated files and player state
+WTF/
+Logs/
+Cache/
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Ignore CurseForge managed addons (auto-updated)
+Interface/AddOns/*/
+!Interface/AddOns/AudioToggle/
