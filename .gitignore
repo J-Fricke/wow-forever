@@ -8,6 +8,9 @@
 !sync.sh
 
 # Allow documentation
+!CLAUDE.md
+!/handoff/
+!/handoff/**
 !README.md
 !ADDON-DEV.md
 !deploy.md
