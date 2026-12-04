@@ -38,6 +38,16 @@ Last synced with CurseForge groups: 2026-12-04.
 
 For the Hunter's skinning: turn on **skinning levels** in EllesmereUI's GatherSkill settings.
 
+## Per-Machine Setup
+One-time steps on each machine (settings live in that machine's `WTF/`):
+- [ ] **GatherMate2:** `/gathermate` → Import → tick GatherMate2Data, set **Auto Import** on, click Import.
+- [ ] **Questie:** `/questie` → Tracker → tracker **off**.
+- [ ] **Forever Suite:** bag modules (CombinedBags, BagSort, Inventory) and **Audio sync** off.
+- [ ] **EllesmereUI:** GatherSkill → **skinning levels** on (Hunter).
+- [ ] **Grimlight Enchanting** (+ Messages): in the AddOn list's character dropdown, enabled for the **mage** only.
+- [ ] **Better Fishing Forever:** Welcome card → Simple mode, set the Fish key. Shift-drag moves the bar.
+- [ ] **Grimlight Auctions:** one complete scan (green light), then `/gaplus` shows "sent to Auctionator".
+
 ## Ungrouped (decide)
 | Addon | Recommendation |
 |---|---|
