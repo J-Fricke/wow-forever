@@ -2,7 +2,7 @@
 ## Title: Grimlight Auctions Plus
 ## Author: J-Fricke
 ## Notes: Personal fixes and enhancements for Grimlight Auctions: AH tab integration, GA-to-Auctionator price bridge, scan close warning.
-## Version: 0.2.0
+## Version: 0.2.1
 ## Category: Grimlight Tools
 ## Group: GrimlightAuctions
 ## IconTexture: Interface\AddOns\GrimlightAuctions\Media\GrimlightAuctions

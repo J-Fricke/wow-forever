@@ -123,7 +123,7 @@ local function Feed(m, id, quiet)
       feeding = nil
       GrimlightAuctionsPlusDB.fed[id] = completedAt
       if not quiet then
-        Print(string.format("Sent %d prices from Grimlight's scan to Auctionator.", #keys))
+        Print(string.format("Grimlight scan complete: Auctionator updated (%d prices).", #keys))
       end
     end
   end)
@@ -145,7 +145,7 @@ local function OnOpen()
   openAt = Now()
   if watcher then watcher:Cancel() end
   -- GA commits a scan a while after the AH opens; check for it periodically.
-  watcher = C_Timer.NewTicker(5, function() CheckFeed(true) end)
+  watcher = C_Timer.NewTicker(5, function() CheckFeed(false) end)
 end
 
 local function OnClose()
@@ -158,7 +158,7 @@ local function OnClose()
   local m = CurrentMarket()
   local last = m and m.lastCompleteAt
   local now = Now()
-  if last and last >= opened then CheckFeed(true); return end -- scanned this visit
+  if last and last >= opened then CheckFeed(false); return end -- scanned this visit
   local cooldown = settings.cooldownSec or 600
   if last and now - last < cooldown then return end -- recent enough; GA wouldn't rescan
   if now - lastWarn < WARN_THROTTLE then return end
