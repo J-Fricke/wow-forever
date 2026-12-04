@@ -8,6 +8,9 @@
 !sync.sh
 
 # Allow documentation
+!CLAUDE.md
+!/handoff/
+!/handoff/**
 !README.md
 !ADDON-DEV.md
 !deploy.md
@@ -20,8 +23,6 @@
 !/Interface/AddOns/AudioToggle/**
 !/Interface/AddOns/GrimlightAuctions_Plus/
 !/Interface/AddOns/GrimlightAuctions_Plus/**
-!/Interface/AddOns/GoldLedger/
-!/Interface/AddOns/GoldLedger/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -36,4 +37,3 @@ Thumbs.db
 Interface/AddOns/*/
 !Interface/AddOns/AudioToggle/
 !Interface/AddOns/GrimlightAuctions_Plus/
-!Interface/AddOns/GoldLedger/
