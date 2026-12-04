@@ -1,49 +1,60 @@
 # Addons
 
-Installed through **CurseForge** on both machines, except our own addons (in this repo, updated with `git pull`).
-Last reviewed: 2026-12-04, from the Mac install. The PC also has raid and nice-to-have addons not listed here.
+Third-party addons come from **CurseForge**, organized in groups:
+- **Live**: the set running on the PC (snapshot).
+- **Ungrouped**: newly installed, waiting for a decision.
+- **Gather**, **OSX**, **Disabled**: under evaluation, Mac-only, or tabled.
+
+Our own addons live in this repo and update with `git pull`.
+Last synced with CurseForge groups: 2026-12-04.
 
 ## Our addons (this repo)
 | Addon | What it does |
 |---|---|
 | **AudioToggle** | `/at` switches between the headset and TV audio devices. |
-| **GrimlightAuctions_Plus** | Footer buttons for Auctionator, Disenchantry and CraftShuffle tabs in Grimlight's AH window. Sends Grimlight's scan prices to Auctionator. Warns when the AH is closed mid-scan. `/gaplus` shows status. |
+| **GrimlightAuctions_Plus** | Footer buttons for Auctionator, Disenchantry and CraftShuffle tabs in Grimlight's AH window. Sends Grimlight's scan prices to Auctionator. Chat warning when the AH closes mid-scan. `/gaplus` shows status. |
 
-## Keep
-| Addon | Role | Notes |
+## Live
+| Addon | Role | Setup notes |
 |---|---|---|
-| **EllesmereUI** (suite) | Main UI | Set up on the PC. On the Mac it still shows the first-run module picker. |
-| **Forever Suite** | Extras EllesmereUI doesn't cover | Turn off its bag modules (CombinedBags, BagSort, Inventory) and **Audio sync** (it overrides AudioToggle). |
-| **Grimlight Auctions** | AH: scanning, selling, ledger, Resell (flips), Disenchant tab | **The only scanner.** Its scan light sits beside Close: green = done, yellow = busy or needs attention (hover for details), red = error. |
-| **Auctionator** | Shared price source for other addons | Prices come from Grimlight through GA Plus. **Don't use its Full Scan.** |
-| **CraftProfit** | Craft cost and profit in the profession window | Uses Auctionator's prices, so Grimlight's. Its own Scan button isn't needed. |
-| **CraftShuffle** | Which recipes to craft or disenchant, plus a shopping tab | Requires CraftProfit. |
-| **Disenchantry** | One-click disenchant, item safeguards | The only addon with a disenchant button. Prices come through Auctionator. |
-| **KeepOrToss** | Shows what items are used for, marks vendor junk | Labels only, doesn't sell. |
-| **NodeSight** | Finds herb and ore nodes: sparkles, compass, next-node arrow | Replaces GatherWise for node farming (trial). |
-| **BetterFishingForever** | One-key fishing | Forever-specific version. |
-| **ForeverDungeonJournal** | Dungeon boss, loot and quest journal | |
-| **ForeverRangeTracker** | Hunter range and auto-shot tracking | |
-| **Forever++** | Small default-UI additions | Check against EllesmereUI QoL for duplicates. |
+| **EllesmereUI** (suite) | Main UI, including bags and the quest list | Quest list: EllesmereUI Quest Tracker, positioned in EllesmereUI's unlock mode. |
+| **WoW Forever Suite** | Extras beyond EllesmereUI | Keep its bag modules (CombinedBags, BagSort, Inventory) and **Audio sync** switched off; AudioToggle handles audio. |
+| **Grimlight Auctions** | AH: the single scanner, selling, ledger, Resell (flips), Disenchant tab | Scan light beside Close: green = done, yellow = busy or attention (hover for details), red = error. |
+| **Auctionator** | Shared price source for other addons | Grimlight's prices arrive through GA Plus; Grimlight's scan keeps it current. |
+| **CraftProfit Forever** | Craft cost and profit in the profession window | Reads prices through Auctionator. |
+| **CraftShuffle Forever** | Which recipes to craft or disenchant, shopping tab | Requires CraftProfit. |
+| **Disenchantry** | One-click disenchant, item safeguards | Reads prices through Auctionator. |
+| **Questie** + QuestieDB | Quest markers on the map and minimap | In `/questie` → Tracker, set its tracker **off** so EllesmereUI's quest list shows. |
+| **GearQuest Forever** | Leveling gear upgrades: pick a slot, pick a hunt, track it | |
+| **GatherMate2** + GatherMate2_Data | Herb and ore nodes on the map and minimap | `/gathermate` → Import GatherMate2Data (Auto Import on). Filters per character. Its retail Storage add-ons ship with it and stay dormant. |
+| **Better Fishing Forever** | One-key fishing | |
+| **DungeonJournal** | Dungeon bosses, loot and quests | |
+| **Attune** | Raid attunement and dungeon quest progress | |
+| **Forever Range Tracker** | Hunter range and auto-shot tracking | |
+| **Forever Hunter Pets** | Which beast teaches each pet ability rank, and where | |
 | **GuildPilot** | Guild roster, attendance, raid night | |
 | **WhereYouAt** | Leader's zone in the group finder | |
+| **OlympusMute** | Hides chat and invites from listed guilds | |
 
-## Trial (disabled; remove if not missed)
-| Addon | Replaced by |
+For the Hunter's skinning: turn on **skinning levels** in EllesmereUI's GatherSkill settings.
+
+## Ungrouped (decide)
+| Addon | Recommendation |
 |---|---|
-| GatherWise, GatherWise_Databank | NodeSight. In EllesmereUI's GatherSkill settings, turn on skinning levels for the Hunter. |
+| **Grimlight Enchanting** | **Live** for the mage: Enchanting Powerlevel planner using Grimlight's prices, enchant-service desk, disenchant records that sharpen Grimlight's Disenchant tab. |
+| **Grimlight Messages** | Optional companion to Grimlight Enchanting for customer whispers. |
+| **Grimlight Gold Scanner** | Table it: estimates other players' wealth on hover. |
+| **EnhancedQuestTracker** | Remove: EllesmereUI's quest list covers it. |
+
+## Gather (evaluation)
+GatherMate2 (Live) is the current pick. GatherLite, Gatherly, NodeSight and Gathering (loot tracker) wait here. Gatherly builds on GatherMate2's data if routes appeal at 60.
+
+## OSX (Mac only)
+ForeverPlusPlus, Keep or Toss: Forever.
 
 ## Disabled
-| Addon | Why |
-|---|---|
-| AutoSellJunk (ours, not in this repo) | Junk selling is built into other addons. |
-
-## Removed
-| Addon | Why |
-|---|---|
-| Baganator, Syndicator | EllesmereUI Bags handles bags. Syndicator only supported Baganator. |
-| BetterFishing | Duplicate of BetterFishingForever. |
+Better Fishing (Better Fishing Forever replaces it), GatherWise + GatherWise Databank (GatherMate2 replaces them).
 
 ## Rules of thumb
-- **One scanner:** Grimlight scans, everything else reads its prices through Auctionator. Wait for Grimlight's green light before closing the AH.
-- **One addon per job:** when a suite and a standalone addon do the same thing, turn one off.
+- **One scanner:** Grimlight scans, and every other addon reads its prices through Auctionator. Wait for Grimlight's green light before closing the AH.
+- **One addon per job:** when a suite and a standalone addon cover the same thing, keep one active.
