@@ -3,6 +3,8 @@
 ## Author: J-Fricke
 ## Notes: Quick audio device and volume toggle for headset/speaker switching
 ## Version: 1.2
+## Category: Quality of Life
+## IconTexture: Interface\Icons\INV_Misc_Horn_01
 ## SavedVariablesPerCharacter: AudioToggleDB
 
 AudioToggle.lua

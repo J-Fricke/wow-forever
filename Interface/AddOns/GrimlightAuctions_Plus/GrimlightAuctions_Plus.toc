@@ -3,6 +3,9 @@
 ## Author: J-Fricke
 ## Notes: Personal fixes and enhancements for Grimlight Auctions: AH tab integration, GA-to-Auctionator price bridge, scan close warning.
 ## Version: 0.2.0
+## Category: Grimlight Tools
+## Group: GrimlightAuctions
+## IconTexture: Interface\AddOns\GrimlightAuctions\Media\GrimlightAuctions
 ## Dependencies: GrimlightAuctions
 ## OptionalDeps: Auctionator, Disenchantry, CraftProfit, CraftShuffle
 ## SavedVariables: GrimlightAuctionsPlusDB
