@@ -309,8 +309,9 @@ if AuctionHouseFrame then Hook() end
 
 SLASH_GAPLUS1 = "/gaplus"
 SlashCmdList["GAPLUS"] = function()
+  if GrimlightAuctionsPlus_BridgeStatus then print(PREFIX .. GrimlightAuctionsPlus_BridgeStatus()) end
   local ah = AuctionHouseFrame
-  if not ah then print(PREFIX .. "Open the auction house first."); return end
+  if not ah then print(PREFIX .. "Tabs: open the auction house to check."); return end
   local names = {}
   for _, e in ipairs(ExtraTabs(ah)) do
     names[#names + 1] = string.format("%s(%s%s)", tostring(e.id), e.kind, e.page and "" or ", no page")

@@ -1,9 +1,11 @@
 ## Interface: 16001
 ## Title: Grimlight Auctions Plus
 ## Author: J-Fricke
-## Notes: Personal fixes and enhancements for Grimlight Auctions (Auctionator/Disenchantry tab integration).
-## Version: 0.1.1
+## Notes: Personal fixes and enhancements for Grimlight Auctions: AH tab integration, GA-to-Auctionator price bridge, scan close warning.
+## Version: 0.2.0
 ## Dependencies: GrimlightAuctions
-## OptionalDeps: Auctionator, Disenchantry, CraftProfit
+## OptionalDeps: Auctionator, Disenchantry, CraftProfit, CraftShuffle
+## SavedVariables: GrimlightAuctionsPlusDB
 
 TabBar.lua
+Bridge.lua
