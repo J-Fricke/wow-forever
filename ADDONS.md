@@ -13,6 +13,7 @@ Last synced with CurseForge groups: 2026-12-04.
 |---|---|
 | **AudioToggle** | `/at` switches between the headset and TV audio devices. |
 | **GrimlightAuctions_Plus** | Footer buttons for Auctionator, Disenchantry and CraftShuffle tabs in Grimlight's AH window. Sends Grimlight's scan prices to Auctionator. Chat warning when the AH closes mid-scan. `/gaplus` shows status. |
+| **ForeverHunterPets_Plus** | Keeps your Beast Training filters after Forever Hunter Pets briefly switches them all on to read the list. Remembers what you set in the dropdown; reapplies it 2.5 s after the window opens. |
 
 ## Live
 | Addon | Role | Setup notes |
