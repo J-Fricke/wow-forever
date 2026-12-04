@@ -32,9 +32,13 @@ The Mac has a WoW: Forever client too, which is handy for a quick look, but the 
 ## Dependencies: SomeAddon          (only if it can't work without it)
 ## OptionalDeps: OtherAddon         (load after these if present)
 ## SavedVariables: MyAddonDB        (account-wide; PerCharacter for per-char)
+## Category: Quality of Life        (AddOn list section; match related addons)
+## Group: ParentAddon               (only for a sub-addon: nests it under the parent)
+## IconTexture: Interface\Icons\INV_Misc_Horn_01   (built-in icon; a sub-addon reuses its parent's)
 
 MyAddon.lua
 ```
+Pick built-in icon names that other Forever addons already use (search `Interface\Icons` in `Interface/AddOns`), which confirms they exist in this client.
 `16001` is WoW: Forever's interface version. A wrong number makes the game mark the addon "out of date". Check with `/dump select(4, GetBuildInfo())`.
 
 Versions follow `Major.Minor.Patch`: patch for fixes, minor for features.
