@@ -83,6 +83,19 @@ Priority order, best margin first:
 
 ---
 
-## 5. Later Upgrades
+## 5. Cross-Faction Run (Weekly or Occasional)
+Uses the **level 10 Horde Paladin** on the same realm. Capital AHs are faction-only; goods cross factions only through a **neutral AH** (Booty Bay, Gadgetzan, Everlook).
+
+* **Costs:** neutral AH keeps **15%** (vs 5%) and charges **5× the deposit**. Only move items whose price gap clears both, plus travel time.
+* **Find gaps first (on the Paladin):** scan the Orgrimmar AH and note items far pricier on one side than the other. Best candidates:
+  * **Faction-only vendor recipes/patterns** (Ironforge/Stormwind vendors → Horde buyers, and Orgrimmar/Undercity vendors → Alliance buyers).
+  * Anything scarce on one faction's AH (check bags, wands, DE mats too).
+* **The handoff:** both characters at the same neutral AH. The seller lists the item for the buyer at an agreed price; the buyer buys it right away. Price the handoff low to keep the 15% cut and deposit small (the cut is on the sale price).
+* **Sell** on the receiving faction's capital AH at the normal 5% cut.
+* **Batch it:** collect a bag of gap items over the week, then do one trip. Skip the run if the batch's total gap is small.
+
+---
+
+## 6. Later Upgrades
 * **Level 20:** teleports (Ironforge/Stormwind) make vendor and trainer runs quick and are the first step to **portals at 40** (portal tips).
 * **Bonus mail from mains:** BoE greens, cloth, Light Feathers, Small Flame Sacs, Spider's Silk. Use them when they show up, but never plan crafts around them.
