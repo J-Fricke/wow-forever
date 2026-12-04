@@ -46,7 +46,7 @@ One-time steps on each machine (settings live in that machine's `WTF/`):
 - [ ] **Forever Suite:** bag modules (CombinedBags, BagSort, Inventory) and **Audio sync** off.
 - [ ] **EllesmereUI:** GatherSkill → **skinning levels** on (Hunter).
 - [ ] **Grimlight Enchanting** (+ Messages): in the AddOn list's character dropdown, enabled for the **mage** only.
-- [ ] **Better Fishing Forever:** Welcome card → Simple mode, set the Fish key. Shift-drag moves the bar.
+- [ ] **Better Fishing Forever:** Options → Keybindings tab → AddOns → "Fish (cast, hook, lure)" = `'` (equips the pole, lures, casts, hooks). In BFF's own tab, leave the **Fish key empty**: the same key in both places stops it from equipping the pole. Simple mode; Shift-drag moves the bar.
 - [ ] **Grimlight Auctions:** one complete scan (green light), then `/gaplus` shows "sent to Auctionator".
 
 ## Ungrouped (decide)
