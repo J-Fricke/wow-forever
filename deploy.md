@@ -40,7 +40,6 @@ git pull
 ```
 Then `/reload` in game. Restart the game instead when an addon is new or has new files.
 
-> ⚠️ `sync.ps1` is **stale** (it reads the deleted `addons.json` and has a placeholder URL). Don't use it.
 
 ---
 

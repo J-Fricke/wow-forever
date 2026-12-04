@@ -3,9 +3,6 @@
 
 # Allow repo config, manifests, and scripts
 !.gitignore
-!addons.json
-!sync.ps1
-!sync.sh
 
 # Allow documentation
 !CLAUDE.md

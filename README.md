@@ -24,4 +24,3 @@ New addon: create `Interface/AddOns/<Name>/` and add it to `.gitignore`'s allow 
 | [deploy.md](deploy.md) | One-time Windows setup (pull only, no key needed). |
 | [handoff/](handoff/) | Task briefs from Claude project threads for a local session to pick up (see [CLAUDE.md](CLAUDE.md)). |
 
-`sync.ps1` is from an earlier auto-sync plan and is **stale**. Don't use it.
