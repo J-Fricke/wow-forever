@@ -20,6 +20,8 @@
 !/Interface/AddOns/AudioToggle/**
 !/Interface/AddOns/GrimlightAuctions_Plus/
 !/Interface/AddOns/GrimlightAuctions_Plus/**
+!/Interface/AddOns/GoldLedger/
+!/Interface/AddOns/GoldLedger/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -34,3 +36,4 @@ Thumbs.db
 Interface/AddOns/*/
 !Interface/AddOns/AudioToggle/
 !Interface/AddOns/GrimlightAuctions_Plus/
+!Interface/AddOns/GoldLedger/

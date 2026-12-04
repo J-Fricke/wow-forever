@@ -77,6 +77,7 @@ Priority order, best margin first:
 ---
 
 ## 4. Weekly Review (10 min)
+* Run `/gl` (**Gold Ledger** addon in this repo): it lists each item's sales, expiries, sell-through and net gold from your AH mail. `/gl deals` flags watched items listed far under their usual price.
 * For each item type (wands, bags, DE mats, vendor flips), compare what sold vs what expired.
 * Drop anything that lost deposits two weeks running; make more of what sold out.
 * Note skill-ups: new wand/bag recipes change the Step 4 priority list.
