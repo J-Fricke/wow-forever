@@ -1,54 +1,88 @@
-# WoW: Forever — Low-Time Gold & AH Flipping Guide
+# WoW: Forever — Mage Bank Alt AH Routine
 
-Quick daily routine for a **Level 7 Gnome bank alt in Ironforge** starting with **2–4 gold**, plus passive gold tips while leveling **Shaman & Warrior (20s)**.
+Daily routine for the **Gnome Mage bank alt parked in Ironforge** (level 10, **Tailoring ~120**, **Enchanting 150**, Cooking in progress).
+Budget: **1–1.5 hours a day max**, keep a gold reserve. Everything here runs on **AH and vendor purchases only**: mail from the mains is a bonus, never a requirement.
+
+> Recipe skill levels and mats below are from Classic. Confirm them at the trainer and in the recipe tooltip before buying in bulk.
 
 ---
 
-## 1. One-Time Bank Alt Setup (Ironforge)
-1. **Park Position:** Stand between the **Ironforge Auction House** and the **Bank Mailbox**.
-2. **Profession:** Train **Apprentice Enchanting** in **The Great Forge** (allows disenchanting BoE greens at any level).
-3. **Auctionator Shopping List:** Create a list named `IF-Starter-Flip` and paste these search terms:
+## 0. Ground Rules (Apply to Every Flip and Craft)
+* **Profit = sale price − 5% faction AH cut − mat cost − deposits lost on expiries.** A craft only counts if it clears this using **AH prices for the mats**, not "free" mats.
+* **Deposits are lost on expiry or cancel.** Prefer items that sell within one or two 24h listings; drop anything that expires twice.
+* **Never spend below the reserve.** Pick a floor (e.g. 5g) and stop buying when you reach it.
+* **Seller gold arrives by mail ~60 min after a sale.** Check the mailbox at the start of each session.
+
+---
+
+## 1. One-Time Checks
+1. **Stacks or per-unit?** In the Buy tab, search `Wool Cloth`.
+   * One row per price with a total quantity → **per-unit commodity market**. Restacking does nothing; skip §3 "Restack".
+   * Separate listings like `x5`, `x20` → stack sizes matter; restacking (§3) still works.
+2. **Recipe check:** at the Enchanting and Tailoring trainers, note which **wands**, **bags** and cheap **leveling enchants** you can learn now, and what each needs.
+3. **Auctionator shopping list** `IF-Mage-Crafts` (adjust to the recipes you actually have):
    ```text
-   "Wool Cloth"
-   "Silk Cloth"
-   "Copper Bar"
-   "Tin Bar"
-   "Bronze Bar"
-   "Swiftthistle"
-   "Briarthorn"
+   "Simple Wood"
    "Strange Dust"
    "Lesser Magic Essence"
-   "Small Flame Sac"
-   "Spider's Silk"
-   "Light Feather"
+   "Greater Magic Essence"
+   "Soul Dust"
+   "Lesser Astral Essence"
+   "Wool Cloth"
+   "Silk Cloth"
+   "Bolt of Woolen Cloth"
+   "Bolt of Silk Cloth"
+   "Coarse Thread"
+   "Fine Thread"
    ```
+4. **Selling watch list** `IF-Mage-Sell`: the wands, bags and DE mats you make, so one search shows current undercuts.
 
 ---
 
-## 2. 10-Minute Daily AH Loop (Zero Combat)
+## 2. Daily Loop (~45–75 min)
 
-### Step 1: Full Scan
-* Click **Full Scan** in Auctionator on login so price tooltips and disenchant values stay accurate (saved automatically to `WTF/` when `sync.ps1` exits).
+### Step 1: Mail & Scan (5 min)
+* Collect mail (sales gold, expired items).
+* **Full Scan** in Auctionator so tooltips, CraftProfit and Disenchantry values are current.
 
-### Step 2: Zero-Risk Vendor Arbitrage (~50s–1g Budget)
-Buy convenience items from Ironforge vendors and list in stacks of **5, 10, or 20** (start with 1–2 stacks of each to test realm velocity):
+### Step 2: Relist & Cancel (5–10 min)
+* Relist expired items only if they're still above your margin after another deposit.
+* Cancel only when an undercut is big and the item is cheap to repost.
 
-| Item | Ironforge Vendor Location | Vendor Cost | Stack Size |
-| :--- | :--- | :--- | :--- |
-| **Leaded Vial** | Alchemy Supplies (The Mystics Ward) | ~4s each | 5 or 10 |
-| **Empty Vial** | Alchemy Supplies (The Mystics Ward) | ~40c each | 5 or 10 |
-| **Fine Thread / Silken Thread** | Tailoring Supplies (The Great Forge) | 1s / 5s each | 5 or 10 |
-| **Weak Flux / Strong Flux** | Blacksmithing Supplies (The Great Forge) | 1s / 20s each | 5 or 10 |
-| **Refreshing Spring Water / Ice Cold Milk** | Innkeeper (The Commons) | ~25c–1s25c | 20 |
-| **Simple Wood / Flint and Tinder** | Trade Supplies (The Commons) | ~38c / ~1s | 1 or 5 |
+### Step 3: Buy Mats Under Value (10–15 min)
+* Run `IF-Mage-Crafts`. Buy mats only where the **finished craft** still clears §0 at today's prices (check CraftProfit / CraftShuffle).
+* **Disenchant arbitrage:** buy low-level BoE greens priced below their disenchant value (Disenchantry tab), disenchant. The dust and essences now feed wands instead of being sold for small coin.
 
-### Step 3: Low-Deposit Flips (1g–3g Budget)
-* **Repackage Stacks:** Buy singles or odd stacks of **Wool/Silk Cloth**, **Copper/Tin/Bronze Bars**, and **Swiftthistle/Briarthorn** listed below 70% of normal price -> relist in clean stacks of **10 or 20**.
-* **Disenchant Arbitrage:** Use Auctionator's tooltip to buy level 10–25 green armor/weapons priced below expected disenchant value -> disenchant -> list **Strange Dust** & **Lesser Magic Essence** (**0c AH deposit fee**).
+### Step 4: Craft (10–20 min)
+Priority order, best margin first:
+1. **Enchanter wands** (Lesser/Greater Magic Wand, then Lesser/Greater Mystic Wand as skill allows). Leveling casters buy these steadily, and the mats come from Step 3.
+2. **Bags** (Woolen Bag now; Small Silk Pack around 150 Tailoring). Steady demand; buy cloth only when bag price minus cloth/thread cost is clearly positive.
+3. **Skill-ups that sell:** when picking a recipe to level Tailoring/Enchanting, choose the one whose output you can list at or above mat cost.
+
+### Step 5: Post (5–10 min)
+* Post crafts in small batches (2–5 of each) to test how fast they sell before making more.
+* Post evenings (US) when buyers are online, 24h duration.
+
+### Step 6: Enchanting Tips While You Work (optional, passive)
+* While the AH loop runs, offer cheap leveling enchants in Trade: e.g. `LF enchants? Bracer/chest/cloak leveling enchants, your mats or mine, tips welcome. /w`
+* Charge mats at AH price plus a tip. Enchants with no scroll can't be sold on the AH, so this is the only way to earn from them.
 
 ---
 
-## 3. Passive Gold While Leveling (Level 20s Shaman & Warrior)
-* **Mail Everything Tradeable:** Send all BoE greens, **Light Feathers** (birds/harpies), **Small Flame Sacs** (Wetlands whelps), and **Spider's Silk** to your Gnome instead of vendoring.
-* **Bandage Surplus Cloth:** Craft excess Linen/Wool into **Heavy Linen/Wool Bandages** before vendoring—bandages vendor for ~25–30% more than raw cloth if AH prices are flooded.
-* **Margin Rules:** Account for the **5% Faction AH cut** and avoid relisting high-vendor-price weapons/plate multiple times (expired deposits eat profits).
+## 3. Small Flips (Fill the Gaps, Low Budget)
+* **Vendor arbitrage:** Ironforge vendor items players skip (Leaded/Empty Vials, Fine/Silken Thread, Weak/Strong Flux, Simple Wood). Test 1–2 lots of each; keep only what sells.
+* **Limited-stock vendor recipes/patterns:** buy from city vendors when in stock and list them; recheck vendors each session.
+* **Restack** (only if §1 showed stack listings): buy singles/odd stacks of cloth, bars and herbs under ~70% of normal price, relist as 10s or 20s.
+
+---
+
+## 4. Weekly Review (10 min)
+* For each item type (wands, bags, DE mats, vendor flips), compare what sold vs what expired.
+* Drop anything that lost deposits two weeks running; make more of what sold out.
+* Note skill-ups: new wand/bag recipes change the Step 4 priority list.
+
+---
+
+## 5. Later Upgrades
+* **Level 20:** teleports (Ironforge/Stormwind) make vendor and trainer runs quick and are the first step to **portals at 40** (portal tips).
+* **Bonus mail from mains:** BoE greens, cloth, Light Feathers, Small Flame Sacs, Spider's Silk. Use them when they show up, but never plan crafts around them.
