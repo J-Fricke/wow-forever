@@ -6,19 +6,16 @@
 -- misses, learned ranks stay in the list.
 --
 -- This keeps the player's own filter choices:
---  * saved when the window closes (after FHP is done), so the dropdown choices
---    are what gets remembered
---  * reapplied 2.5 s after the window opens, past FHP's read (1.5 s), its
+--  * snapshot the filters 0.5 s after the window opens, before FHP's read: that
+--    is exactly what the player last set in the dropdown
+--  * put that snapshot back 2.5 s after opening, past FHP's read (1.5 s), its
 --    switch-back (~1.8 s) and its row selection (2.1 s); checked again at 4 s
--- FHP's data gathering stays intact: it reads the full list before we reapply.
+-- FHP's data gathering stays intact: it reads the full list before we restore.
 
 local FILTERS = { "available", "unavailable", "used" }
-local DEFAULTS = { available = true, unavailable = true, used = false }
-local APPLY_AT, CHECK_AT = 2.5, 4.0
-local SAVE_AFTER = 2.6 -- seconds open before a close counts as the player's choice
+local SNAPSHOT_AT, APPLY_AT, CHECK_AT = 0.5, 2.5, 4.0
 
-local db
-local isOpen, openedAt, token = false, 0, 0
+local isOpen, token, snapshot = false, 0, nil
 
 local function Relevant()
   local _, class = UnitClass("player")
@@ -32,45 +29,35 @@ local function Shown(kind)
   return ok and v ~= nil and v ~= false and v ~= 0
 end
 
-local function Apply(t)
-  if t ~= token or not isOpen or not db then return end
+local function Snapshot(t)
+  if t ~= token or not isOpen then return end
+  snapshot = {}
+  for _, kind in ipairs(FILTERS) do snapshot[kind] = Shown(kind) end
+end
+
+local function Restore(t)
+  if t ~= token or not isOpen or not snapshot then return end
   if InCombatLockdown and InCombatLockdown() then return end
   for _, kind in ipairs(FILTERS) do
-    local want = db.filters[kind]
-    if want ~= nil and Shown(kind) ~= want then
-      pcall(SetTrainerServiceTypeFilter, kind, want)
+    if Shown(kind) ~= snapshot[kind] then
+      pcall(SetTrainerServiceTypeFilter, kind, snapshot[kind])
     end
   end
 end
 
-local function Save()
-  if not db then return end
-  for _, kind in ipairs(FILTERS) do db.filters[kind] = Shown(kind) end
-end
-
 local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("TRAINER_SHOW")
 events:RegisterEvent("TRAINER_CLOSED")
-events:SetScript("OnEvent", function(_, event, name)
-  if event == "ADDON_LOADED" then
-    if name == "ForeverHunterPets_Plus" then
-      ForeverHunterPetsPlusDB = ForeverHunterPetsPlusDB or {}
-      db = ForeverHunterPetsPlusDB
-      db.filters = db.filters or {}
-      for kind, value in pairs(DEFAULTS) do
-        if db.filters[kind] == nil then db.filters[kind] = value end
-      end
-    end
-  elseif event == "TRAINER_SHOW" then
+events:SetScript("OnEvent", function(_, event)
+  if event == "TRAINER_SHOW" then
     -- A filter change can fire TRAINER_SHOW while the window is already open; only a real opening counts.
     if isOpen or not Relevant() then return end
-    isOpen, openedAt, token = true, GetTime(), token + 1
+    isOpen, token, snapshot = true, token + 1, nil
     local t = token
-    C_Timer.After(APPLY_AT, function() Apply(t) end)
-    C_Timer.After(CHECK_AT, function() Apply(t) end)
+    C_Timer.After(SNAPSHOT_AT, function() Snapshot(t) end)
+    C_Timer.After(APPLY_AT, function() Restore(t) end)
+    C_Timer.After(CHECK_AT, function() Restore(t) end)
   elseif event == "TRAINER_CLOSED" then
-    if isOpen and GetTime() - openedAt >= SAVE_AFTER then Save() end
     isOpen = false
   end
 end)
