@@ -13,7 +13,7 @@
 --  * hide GA's "Browse market" heading while one of those pages is open
 -- Nothing in GA is modified; everything is restored when GA's rail is inactive.
 
-local PREFIX = "|cFF87CEEB[GA Plus]|r "
+local PREFIX = "|cff0cd29fGrimlight Plus|r "
 
 -- Short labels by tab id (LibAHTab id, or the native tab's original text).
 -- Unknown tabs keep their own text.

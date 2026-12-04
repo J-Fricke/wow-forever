@@ -12,7 +12,7 @@
 -- to it. Writes to Auctionator only through Database:SetPrice, the same call
 -- Auctionator's own scans use.
 
-local PREFIX = "|cFF87CEEB[GA Plus]|r "
+local PREFIX = "|cff0cd29fGrimlight Plus|r "
 local FEED_MAX_AGE = 2 * 3600 -- don't feed scans older than this as "current"
 local FEED_PER_FRAME = 300
 local WARN_THROTTLE = 300
