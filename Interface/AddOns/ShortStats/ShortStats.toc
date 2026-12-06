@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Short Stats
+## Author: J-Fricke
+## Notes: Writes item tooltip Equip: bonuses as short stat lines: "+12 Spell Power", "+1% Hit", "+5 Mana per 5 sec".
+## Version: 0.1.0
+## Category: Quality of Life
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+## SavedVariables: ShortStatsDB
+
+ShortStats.lua
