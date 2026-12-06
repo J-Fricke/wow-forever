@@ -22,6 +22,8 @@
 !/Interface/AddOns/GrimlightAuctions_Plus/**
 !/Interface/AddOns/ForeverHunterPets_Plus/
 !/Interface/AddOns/ForeverHunterPets_Plus/**
+!/Interface/AddOns/GuildOnline/
+!/Interface/AddOns/GuildOnline/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -37,3 +39,4 @@ Interface/AddOns/*/
 !Interface/AddOns/AudioToggle/
 !Interface/AddOns/GrimlightAuctions_Plus/
 !Interface/AddOns/ForeverHunterPets_Plus/
+!Interface/AddOns/GuildOnline/
