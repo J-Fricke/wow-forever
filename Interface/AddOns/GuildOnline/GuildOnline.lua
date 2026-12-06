@@ -159,7 +159,10 @@ end
 -------------------------------------------------------------------------------
 -- Dragging (from anywhere on the list, rows included)
 -------------------------------------------------------------------------------
+local dragged = false -- a drag that starts on the header ends without a collapse
+
 local function DragStart()
+  dragged = true
   GameTooltip:Hide()
   panel:StartMoving()
 end
@@ -256,7 +259,14 @@ local function Rebuild()
   end
 
   local w = math.max(PAD + nameW + 16 + zoneW + PAD, header:GetStringWidth() + 40, 160)
-  panel:SetSize(w, -y + PAD - GAP)
+  if db.collapsed then
+    -- Header only: the rows hide and the width stays, so the header keeps its place.
+    for i = 1, #rows do rows[i]:Hide() end
+    moreText:Hide()
+    panel:SetSize(w, PAD + 5 + HDR_H + PAD)
+  else
+    panel:SetSize(w, -y + PAD - GAP)
+  end
   ApplyLook()
 end
 
@@ -302,6 +312,31 @@ local function CreatePanel()
   header:SetFont(Font(), HDR_SIZE, "")
   header:SetJustifyH("CENTER")
   header:SetTextColor(1, 1, 1, 0.9)
+
+  -- The header bar: click collapses the list to the header and opens it again; drag moves it.
+  local headerBtn = CreateFrame("Button", nil, panel)
+  headerBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
+  headerBtn:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -22, 0)
+  headerBtn:SetHeight(PAD + 5 + HDR_H + 3)
+  headerBtn:RegisterForClicks("LeftButtonUp")
+  headerBtn:RegisterForDrag("LeftButton")
+  headerBtn:SetScript("OnMouseDown", function() dragged = false end)
+  headerBtn:SetScript("OnDragStart", DragStart)
+  headerBtn:SetScript("OnDragStop", DragStop)
+  headerBtn:SetScript("OnClick", function()
+    if dragged then dragged = false return end
+    db.collapsed = not db.collapsed
+    GameTooltip:Hide()
+    Rebuild()
+  end)
+  headerBtn:SetScript("OnEnter", function(self)
+    idle = 0
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddDoubleLine("Click", db.collapsed and "Show the list" or "Collapse to the header", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+    GameTooltip:AddDoubleLine("Drag", "Move", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+    GameTooltip:Show()
+  end)
+  headerBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   moreText = panel:CreateFontString(nil, "OVERLAY")
   moreText:SetFont(Font(), NAME_SIZE, "")
