@@ -1,4 +1,5 @@
--- Guild Online: a pinned list of online guild members.
+-- Guild Online: a pinned list of online guild members, in the look of
+-- EllesmereUI's minimap Friends Online tooltip.
 --
 -- Left-click EllesmereUI's minimap Friends Online button: the list pops out and
 -- stays. Click again to close it; it also closes by itself once the mouse has
@@ -6,24 +7,65 @@
 -- the Friends window (the button's usual click). While the list is pinned, the
 -- hover tooltip rests so the two stay apart.
 --
--- Rows: level, name in class color, zone. Hover a row for rank, notes and
--- status. Left-click whispers, Shift+Left-click invites.
+-- Drag the list to move it; it opens there from then on. /gol reset hangs it
+-- from the button again.
+--
+-- Rows: name in class color with level, zone on the right, grouped by zone like
+-- EllesmereUI's list. Hover a row for rank, notes and status. Left-click
+-- whispers, Shift+Left-click invites.
 -- Also: /gol (toggle), /gol auto <seconds> (0 keeps it open), and a key in
 -- Options > Keybindings > AddOns.
 
 local ADDON = ...
 local PREFIX = "|cff0cd29fGuild Online|r "
 local FRIENDS_ATLAS = "housefinder_neighborhood-friends-icon"
-local ROW_H, PAD, MAX_ROWS = 16, 8, 40
+local EUI = EllesmereUI
+
+-- Layout numbers from EllesmereUI's friends tooltip.
+local PAD, ROW_H, HDR_H, GAP = 8, 14, 16, 2
+local NAME_SIZE, HDR_SIZE = 10, 12
+local MAX_ROWS = 40
 local ROSTER_THROTTLE = 10
+local DIM = "|cff888888"
 
 BINDING_NAME_GUILDONLINE_TOGGLE = "Toggle Guild Online list"
 
 local db
-local panel, title, moreText
+local panel, header, moreText, closeBtn
 local rows = {}
 local anchorBtn
 local idle, lastRoster = 0, 0
+
+-------------------------------------------------------------------------------
+-- EllesmereUI look, with a plain fallback
+-------------------------------------------------------------------------------
+local function Font()
+  return (EUI and EUI.GetFontPath and EUI.GetFontPath("minimap"))
+    or (EUI and EUI.EXPRESSWAY) or "Fonts\\FRIZQT__.TTF"
+end
+
+local function SetNameFont(fs, size)
+  if EUI and EUI.SetFontFamily then EUI.SetFontFamily(fs, Font(), size, "", false)
+  else fs:SetFont(Font(), size, "") end
+end
+
+local function AccentHex()
+  local ac = EUI and (EUI.ELLESMERE_GREEN or EUI._accentColor)
+  if ac then return ("%02x%02x%02x"):format((ac.r or 0.05) * 255, (ac.g or 0.82) * 255, (ac.b or 0.62) * 255) end
+  return "0cd29f"
+end
+
+local function ClassColored(text, class)
+  local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  if cc and EUI and EUI.GetClassColor then cc = EUI.GetClassColor(class) or cc end
+  if not cc then return text end
+  if EUI and EUI.ColorText then return EUI.ColorText(text, cc.r, cc.g, cc.b) end
+  return ("|cff%02x%02x%02x%s|r"):format(cc.r * 255, cc.g * 255, cc.b * 255, text)
+end
+
+local function ApplyLook()
+  if EUI and EUI.PaintTooltipLook then EUI.PaintTooltipLook(panel) end
+end
 
 -------------------------------------------------------------------------------
 -- Roster
@@ -50,17 +92,13 @@ local function OnlineMembers()
       }
     end
   end
+  -- Grouped by zone (empty zones last), then name: the order of EllesmereUI's list.
   table.sort(list, function(a, b)
-    if a.level ~= b.level then return a.level > b.level end
+    if (a.zone == "") ~= (b.zone == "") then return a.zone ~= "" end
+    if a.zone ~= b.zone then return a.zone < b.zone end
     return a.short < b.short
   end)
   return list
-end
-
-local function ClassColor(class)
-  local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
-  if c then return c.r, c.g, c.b end
-  return 1, 1, 1
 end
 
 -------------------------------------------------------------------------------
@@ -80,12 +118,13 @@ local function RowEnter(self)
   idle = 0
   local m = self.member
   if not m then return end
+  self.hl:Show()
   GameTooltip:SetOwner(self, "ANCHOR_NONE")
   local onRight = panel:GetCenter() > (UIParent:GetWidth() / 2)
   if onRight then GameTooltip:SetPoint("TOPRIGHT", panel, "TOPLEFT", -4, 0)
   else GameTooltip:SetPoint("TOPLEFT", panel, "TOPRIGHT", 4, 0) end
-  local r, g, b = ClassColor(m.class)
-  GameTooltip:AddLine(m.full, r, g, b)
+  local cc = m.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
+  GameTooltip:AddLine(m.full, cc and cc.r or 1, cc and cc.g or 1, cc and cc.b or 1)
   GameTooltip:AddLine(("Level %d %s"):format(m.level, m.className or ""), 1, 1, 1)
   if m.rank then GameTooltip:AddDoubleLine("Rank", m.rank, 0.6, 0.6, 0.6, 1, 1, 1) end
   if m.zone ~= "" then GameTooltip:AddDoubleLine("Zone", m.zone, 0.6, 0.6, 0.6, 1, 1, 1) end
@@ -102,8 +141,8 @@ local function RowEnter(self)
   GameTooltip:AddLine(" ")
   GameTooltip:AddDoubleLine("Left-click", "Whisper", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
   GameTooltip:AddDoubleLine("Shift+Left-click", "Invite", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+  GameTooltip:AddDoubleLine("Drag", "Move the list", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
   GameTooltip:Show()
-  self.hl:Show()
 end
 
 local function RowLeave(self)
@@ -117,28 +156,41 @@ local function RowClick(self, button)
   if IsShiftKeyDown() then Invite(m.full) else Whisper(m.full) end
 end
 
+-------------------------------------------------------------------------------
+-- Dragging (from anywhere on the list, rows included)
+-------------------------------------------------------------------------------
+local function DragStart()
+  GameTooltip:Hide()
+  panel:StartMoving()
+end
+
+local function DragStop()
+  panel:StopMovingOrSizing()
+  local point, _, relPoint, x, y = panel:GetPoint(1)
+  db.pos = { point = point, relPoint = relPoint, x = x, y = y }
+end
+
 local function GetRow(i)
   if rows[i] then return rows[i] end
   local row = CreateFrame("Button", nil, panel)
   row:SetHeight(ROW_H)
   row:RegisterForClicks("LeftButtonUp")
+  row:RegisterForDrag("LeftButton")
   row.hl = row:CreateTexture(nil, "BACKGROUND")
   row.hl:SetAllPoints()
-  row.hl:SetColorTexture(0.05, 0.82, 0.62, 0.15)
+  row.hl:SetColorTexture(1, 1, 1, 0.08)
   row.hl:Hide()
-  row.level = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  row.level:SetPoint("LEFT", 0, 0)
-  row.level:SetJustifyH("RIGHT")
-  row.level:SetTextColor(0.7, 0.7, 0.7)
-  row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  row.name = row:CreateFontString(nil, "OVERLAY")
+  row.name:SetPoint("LEFT", row, "LEFT", 0, 0)
   row.name:SetJustifyH("LEFT")
-  row.zone = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  row.zone:SetPoint("RIGHT", 0, 0)
+  row.zone = row:CreateFontString(nil, "OVERLAY")
+  row.zone:SetPoint("RIGHT", row, "RIGHT", 0, 0)
   row.zone:SetJustifyH("RIGHT")
-  row.zone:SetTextColor(0.6, 0.6, 0.6)
   row:SetScript("OnEnter", RowEnter)
   row:SetScript("OnLeave", RowLeave)
   row:SetScript("OnClick", RowClick)
+  row:SetScript("OnDragStart", DragStart)
+  row:SetScript("OnDragStop", DragStop)
   rows[i] = row
   return row
 end
@@ -148,65 +200,72 @@ end
 -------------------------------------------------------------------------------
 local function Rebuild()
   if not panel or not panel:IsShown() then return end
-  if not IsInGuild() then
-    title:SetText("Guild Online: join a guild to see members")
-    for _, row in ipairs(rows) do row:Hide() end
-    moreText:Hide()
-    panel:SetSize(title:GetStringWidth() + PAD * 2, 22 + PAD)
-    return
-  end
+  local scale = (EUI and EUI.TooltipFontScale and EUI.TooltipFontScale()) or 1
+  panel:SetScale(scale)
+  local font = Font()
+  header:SetFont(font, HDR_SIZE, "")
+  moreText:SetFont(font, NAME_SIZE, "")
+  closeBtn.text:SetFont(font, NAME_SIZE, "")
 
-  local list = OnlineMembers()
-  local guildName = GetGuildInfo("player") or "Guild"
-  title:SetText(("%s  |cffb0b0b0%d online|r"):format(guildName, #list))
+  local list = IsInGuild() and OnlineMembers() or {}
+  header:SetText(("Guild (|cff%s%d|r)"):format(AccentHex(), #list))
+
+  local y = -PAD - 5
+  header:ClearAllPoints()
+  header:SetPoint("TOP", panel, "TOP", 0, y)
+  y = y - HDR_H - 5
 
   local shown = math.min(#list, MAX_ROWS)
-  local levelW, nameW, zoneW = 0, 0, 0
+  local nameW, zoneW = 0, 0
   for i = 1, shown do
     local m, row = list[i], GetRow(i)
     row.member = m
-    row.level:SetText(m.level)
-    local r, g, b = ClassColor(m.class)
+    SetNameFont(row.name, NAME_SIZE)
+    row.zone:SetFont(font, NAME_SIZE, "")
     local tag = (m.status == 1 and " |cffffcc33AFK|r") or (m.status == 2 and " |cffff5555DND|r") or ""
-    row.name:SetText(m.short .. tag)
-    row.name:SetTextColor(r, g, b)
-    row.zone:SetText(m.zone)
-    levelW = math.max(levelW, row.level:GetStringWidth())
-    nameW = math.max(nameW, row.name:GetStringWidth())
-    zoneW = math.max(zoneW, row.zone:GetStringWidth())
-  end
-
-  local rowW = levelW + 6 + nameW + 16 + zoneW
-  local y = -(PAD + 18)
-  for i = 1, shown do
-    local row = rows[i]
-    row.level:SetWidth(levelW)
-    row.name:ClearAllPoints()
-    row.name:SetPoint("LEFT", row, "LEFT", levelW + 6, 0)
+    local text = ClassColored(m.short, m.class)
+    if m.level > 0 then text = text .. " |cffb0b0b0" .. m.level .. "|r" end
+    row.name:SetText(text .. tag)
+    row.name:SetTextColor(1, 1, 1, 0.85)
+    row.zone:SetText(m.zone ~= "" and (DIM .. m.zone .. "|r") or "")
+    nameW = math.max(nameW, row.name:GetStringWidth() or 0)
+    zoneW = math.max(zoneW, row.zone:GetStringWidth() or 0)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, y)
-    row:SetWidth(rowW)
+    row:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PAD, y)
     row:Show()
-    y = y - ROW_H
+    y = y - ROW_H - GAP
   end
   for i = shown + 1, #rows do rows[i]:Hide(); rows[i].member = nil end
 
-  if #list > shown then
-    moreText:SetText(("...and %d more"):format(#list - shown))
-    moreText:ClearAllPoints()
-    moreText:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, y - 2)
+  moreText:ClearAllPoints()
+  if #list == 0 then
+    moreText:SetText(DIM .. (IsInGuild() and "No guild members online" or "Join a guild to see members") .. "|r")
+  elseif #list > shown then
+    moreText:SetText(DIM .. ("...and %d more"):format(#list - shown) .. "|r")
+  else
+    moreText:SetText("")
+  end
+  if moreText:GetText() ~= "" then
+    moreText:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, y)
     moreText:Show()
-    y = y - ROW_H
+    nameW = math.max(nameW, moreText:GetStringWidth() or 0)
+    y = y - ROW_H - GAP
   else
     moreText:Hide()
   end
 
-  panel:SetSize(math.max(rowW, title:GetStringWidth() + 24) + PAD * 2, -y + PAD)
+  local w = math.max(PAD + nameW + 16 + zoneW + PAD, header:GetStringWidth() + 40, 160)
+  panel:SetSize(w, -y + PAD - GAP)
+  ApplyLook()
 end
 
 local function Place()
   panel:ClearAllPoints()
-  if anchorBtn and anchorBtn:IsVisible() then
+  local p = db.pos
+  if p then
+    panel:SetPoint(p.point, UIParent, p.relPoint, p.x, p.y)
+  elseif anchorBtn and anchorBtn:IsVisible() then
     local x, yc = anchorBtn:GetCenter()
     local right = x > UIParent:GetWidth() / 2
     local top = yc > UIParent:GetHeight() / 2
@@ -219,34 +278,46 @@ local function Place()
 end
 
 local function CreatePanel()
-  panel = CreateFrame("Frame", "GuildOnlinePanel", UIParent, "BackdropTemplate")
+  panel = CreateFrame("Frame", "GuildOnlinePanel", UIParent, (not (EUI and EUI.MakeTooltipLook)) and "BackdropTemplate" or nil)
   panel:SetFrameStrata("DIALOG")
   panel:SetClampedToScreen(true)
   panel:EnableMouse(true)
-  panel:SetBackdrop({
-    bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
-    edgeFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeSize = 1,
-  })
-  panel:SetBackdropColor(0.04, 0.04, 0.05, 0.92)
-  panel:SetBackdropBorderColor(0.05, 0.82, 0.62, 0.6)
+  panel:SetMovable(true)
+  panel:RegisterForDrag("LeftButton")
+  panel:SetScript("OnDragStart", DragStart)
+  panel:SetScript("OnDragStop", DragStop)
+  if EUI and EUI.MakeTooltipLook then
+    EUI.MakeTooltipLook(panel)
+  else
+    panel:SetBackdrop({
+      bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+      edgeFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeSize = 1,
+    })
+    panel:SetBackdropColor(0.067, 0.067, 0.067, 0.95)
+    panel:SetBackdropBorderColor(1, 1, 1, 0.15)
+  end
   panel:Hide()
 
-  title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  title:SetPoint("TOPLEFT", PAD, -PAD)
-  title:SetTextColor(0.05, 0.82, 0.62)
+  header = panel:CreateFontString(nil, "OVERLAY")
+  header:SetFont(Font(), HDR_SIZE, "")
+  header:SetJustifyH("CENTER")
+  header:SetTextColor(1, 1, 1, 0.9)
 
-  local close = CreateFrame("Button", nil, panel)
-  close:SetSize(14, 14)
-  close:SetPoint("TOPRIGHT", -4, -5)
-  close.text = close:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  close.text:SetPoint("CENTER")
-  close.text:SetText("x")
-  close.text:SetTextColor(0.6, 0.6, 0.6)
-  close:SetScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
-  close:SetScript("OnLeave", function(self) self.text:SetTextColor(0.6, 0.6, 0.6) end)
-  close:SetScript("OnClick", function() panel:Hide() end)
+  moreText = panel:CreateFontString(nil, "OVERLAY")
+  moreText:SetFont(Font(), NAME_SIZE, "")
+  moreText:SetJustifyH("LEFT")
 
-  moreText = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  closeBtn = CreateFrame("Button", nil, panel)
+  closeBtn:SetSize(14, 14)
+  closeBtn:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -5, -5)
+  closeBtn.text = closeBtn:CreateFontString(nil, "OVERLAY")
+  closeBtn.text:SetFont(Font(), NAME_SIZE, "")
+  closeBtn.text:SetPoint("CENTER")
+  closeBtn.text:SetText("x")
+  closeBtn.text:SetTextColor(1, 1, 1, 0.35)
+  closeBtn:SetScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1, 0.9) end)
+  closeBtn:SetScript("OnLeave", function(self) self.text:SetTextColor(1, 1, 1, 0.35) end)
+  closeBtn:SetScript("OnClick", function() panel:Hide() end)
 
   local tick = 0
   panel:SetScript("OnUpdate", function(self, elapsed)
@@ -260,7 +331,7 @@ local function CreatePanel()
     if tick >= 15 then tick = 0; RequestRoster() end
   end)
   panel:SetScript("OnShow", function() idle = 0; RequestRoster(); Rebuild() end)
-  panel:SetScript("OnHide", function() GameTooltip:Hide() end)
+  panel:SetScript("OnHide", function(self) self:StopMovingOrSizing(); GameTooltip:Hide() end)
 end
 
 function GuildOnline_Toggle()
@@ -309,9 +380,6 @@ local function HookFriendsButton(btn)
     if panel and panel:IsShown() then idle = 0 return end
     if origEnter then origEnter(self, ...) end
   end)
-  btn:SetScript("OnLeave", function(self, ...)
-    if origLeave then origLeave(self, ...) end
-  end)
 end
 
 local function TryHook(attempt)
@@ -332,6 +400,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     GuildOnlineDB = GuildOnlineDB or {}
     db = GuildOnlineDB
     if db.autoHide == nil then db.autoHide = 30 end
+    EUI = EllesmereUI
     CreatePanel()
   elseif event == "PLAYER_LOGIN" then
     TryHook(1)
@@ -351,6 +420,10 @@ SlashCmdList.GUILDONLINE = function(msg)
     else
       print(PREFIX .. "/gol auto <seconds>   (0 keeps it open; now " .. db.autoHide .. ")")
     end
+  elseif cmd == "reset" then
+    db.pos = nil
+    if panel:IsShown() then Place() end
+    print(PREFIX .. "opens beside the Friends Online button again.")
   else
     GuildOnline_Toggle()
   end

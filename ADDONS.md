@@ -14,7 +14,7 @@ Last synced with CurseForge groups: 2026-12-04.
 | **AudioToggle** | `/at` switches between the headset and TV audio devices. |
 | **GrimlightAuctions_Plus** | Footer buttons for Auctionator, Disenchantry and CraftShuffle tabs in Grimlight's AH window. Sends Grimlight's scan prices to Auctionator. Chat warning when the AH closes mid-scan. `/gaplus` shows status. |
 | **ForeverHunterPets_Plus** | Keeps your Beast Training filters after Forever Hunter Pets briefly switches them all on to read the list. Snapshots your filters as the window opens and puts them back 2.5 s later. |
-| **GuildOnline** | Left-click EllesmereUI's minimap Friends Online button to pin a list of online guild members (level, name, zone; hover for rank and notes). Click again or move away for 30 s to close. Right-click opens the Friends window. `/gol auto <s>` sets the delay (0 keeps it open). |
+| **GuildOnline** | Left-click EllesmereUI's minimap Friends Online button to pin a list of online guild members (level, name, zone; hover for rank and notes). Click again or move away for 30 s to close. Right-click opens the Friends window. Drag to move it (it reopens there; `/gol reset` puts it back by the button). `/gol auto <s>` sets the delay (0 keeps it open). |
 
 ## Live
 | Addon | Role | Setup notes |
