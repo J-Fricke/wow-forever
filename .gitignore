@@ -26,6 +26,8 @@
 !/Interface/AddOns/GuildOnline/**
 !/Interface/AddOns/ShortStats/
 !/Interface/AddOns/ShortStats/**
+!/Interface/AddOns/Disenchantry_Plus/
+!/Interface/AddOns/Disenchantry_Plus/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -43,3 +45,4 @@ Interface/AddOns/*/
 !Interface/AddOns/ForeverHunterPets_Plus/
 !Interface/AddOns/GuildOnline/
 !Interface/AddOns/ShortStats/
+!Interface/AddOns/Disenchantry_Plus/

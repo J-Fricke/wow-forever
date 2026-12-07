@@ -15,6 +15,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [ForeverHunterPets_Plus](Interface/AddOns/ForeverHunterPets_Plus/) | Keeps your Beast Training filters (e.g. "Already known" off) after Forever Hunter Pets reads the window. |
 | [GuildOnline](Interface/AddOns/GuildOnline/) | Click EllesmereUI's minimap Friends Online button to pin a list of online guild members with levels and hover details. |
 | [ShortStats](Interface/AddOns/ShortStats/) | Item tooltips show Equip: bonuses as short stats ("+12 Spell Power", "+1% Hit"). |
+| [Disenchantry_Plus](Interface/AddOns/Disenchantry_Plus/) | Solid backing under Disenchantry's windows; `/dplus <0-100>` sets the opacity. |
 
 New addon: create `Interface/AddOns/<Name>/` and add it to `.gitignore`'s allow list (both the `!/Interface/AddOns/<Name>/` lines and the `!Interface/AddOns/<Name>/` line), or git will ignore it. More detail in [ADDON-DEV.md](ADDON-DEV.md).
 

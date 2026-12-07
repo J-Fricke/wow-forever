@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Disenchantry Plus
+## Author: J-Fricke
+## Notes: Solid backing for Disenchantry's windows. /dplus <0-100> sets the opacity.
+## Version: 0.1.0
+## Group: Disenchantry
+## IconTexture: 136244
+## Dependencies: Disenchantry
+## SavedVariables: DisenchantryPlusDB
+
+Backing.lua

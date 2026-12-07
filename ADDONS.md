@@ -16,6 +16,7 @@ Last synced with CurseForge groups: 2026-12-04.
 | **ForeverHunterPets_Plus** | Keeps your Beast Training filters after Forever Hunter Pets briefly switches them all on to read the list. Snapshots your filters as the window opens and puts them back 2.5 s later. |
 | **GuildOnline** | Left-click EllesmereUI's minimap Friends Online button to pin a list of online guild members (level, name, zone; hover for rank and notes). Click again or move away for 30 s to close. Right-click opens the Friends window. Click the header to collapse it to the header bar and again to open it; right-click the header to sort by location, level, class or rank. Drag to move it (it reopens there; `/gol reset` puts it back by the button). `/gol auto <s>` sets the delay (0 keeps it open). |
 | **ShortStats** | Item tooltips show Equip: and Set: bonuses as short stats ("+12 Spell Power", "+1% Hit"). Hold Alt for the full wording; `/shortstats` toggles it. |
+| **Disenchantry_Plus** | Solid backing under Disenchantry's windows so they read clearly. `/dplus <0-100>` sets the opacity (default 90). |
 
 ## Live
 | Addon | Role | Setup notes |
