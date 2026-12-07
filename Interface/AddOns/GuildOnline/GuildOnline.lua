@@ -79,25 +79,55 @@ local function RequestRoster()
   elseif GuildRoster then GuildRoster() end
 end
 
+-- Sort orders, cycled by right-clicking the header. Ties fall back to the name.
+-- Location groups by zone (empty zones last), the order of EllesmereUI's list.
+local SORT_ORDER = { "zone", "level", "class", "rank" }
+local SORT_LABEL = { zone = "Location", level = "Level", class = "Class", rank = "Rank" }
+local SORTS = {
+  zone = function(a, b)
+    if (a.zone == "") ~= (b.zone == "") then return a.zone ~= "" end
+    if a.zone ~= b.zone then return a.zone < b.zone end
+    return a.short < b.short
+  end,
+  level = function(a, b)
+    if a.level ~= b.level then return a.level > b.level end
+    return a.short < b.short
+  end,
+  class = function(a, b)
+    local ac, bc = a.className or "", b.className or ""
+    if ac ~= bc then return ac < bc end
+    if a.level ~= b.level then return a.level > b.level end
+    return a.short < b.short
+  end,
+  rank = function(a, b)
+    if a.rankIndex ~= b.rankIndex then return a.rankIndex < b.rankIndex end
+    if a.level ~= b.level then return a.level > b.level end
+    return a.short < b.short
+  end,
+}
+
+local function NextSort()
+  local cur = db.sort or "zone"
+  for i, key in ipairs(SORT_ORDER) do
+    if key == cur then return SORT_ORDER[i % #SORT_ORDER + 1] end
+  end
+  return "zone"
+end
+
 local function OnlineMembers()
   local list = {}
   for i = 1, (GetNumGuildMembers() or 0) do
-    local name, rank, _, level, className, zone, note, officerNote, online, status, class, _, _, isMobile =
+    local name, rank, rankIndex, level, className, zone, note, officerNote, online, status, class, _, _, isMobile =
       GetGuildRosterInfo(i)
     if online and name and not isMobile then
       list[#list + 1] = {
         full = name, short = name:match("^[^-]+") or name,
-        rank = rank, level = level or 0, className = className, class = class,
+        rank = rank, rankIndex = rankIndex or 99, level = level or 0, className = className, class = class,
         zone = zone or "", note = note, officerNote = officerNote, status = status,
       }
     end
   end
-  -- Grouped by zone (empty zones last), then name: the order of EllesmereUI's list.
-  table.sort(list, function(a, b)
-    if (a.zone == "") ~= (b.zone == "") then return a.zone ~= "" end
-    if a.zone ~= b.zone then return a.zone < b.zone end
-    return a.short < b.short
-  end)
+  table.sort(list, SORTS[db.sort] or SORTS.zone)
   return list
 end
 
@@ -211,7 +241,7 @@ local function Rebuild()
   closeBtn.text:SetFont(font, NAME_SIZE, "")
 
   local list = IsInGuild() and OnlineMembers() or {}
-  header:SetText(("Guild (|cff%s%d|r)"):format(AccentHex(), #list))
+  header:SetText(("Guild (|cff%s%d|r)  %s%s|r"):format(AccentHex(), #list, DIM, SORT_LABEL[db.sort] or "Location"))
 
   local y = -PAD - 5
   header:ClearAllPoints()
@@ -318,23 +348,33 @@ local function CreatePanel()
   headerBtn:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
   headerBtn:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -22, 0)
   headerBtn:SetHeight(PAD + 5 + HDR_H + 3)
-  headerBtn:RegisterForClicks("LeftButtonUp")
+  headerBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   headerBtn:RegisterForDrag("LeftButton")
   headerBtn:SetScript("OnMouseDown", function() dragged = false end)
   headerBtn:SetScript("OnDragStart", DragStart)
   headerBtn:SetScript("OnDragStop", DragStop)
-  headerBtn:SetScript("OnClick", function()
+  local function HeaderTip(self)
+    idle = 0
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddDoubleLine("Click", db.collapsed and "Show the list" or "Collapse to the header", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+    GameTooltip:AddDoubleLine("Right-click", "Sort by " .. SORT_LABEL[NextSort()], 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+    GameTooltip:AddDoubleLine("Drag", "Move", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
+    GameTooltip:Show()
+  end
+  headerBtn:SetScript("OnClick", function(self, button)
     if dragged then dragged = false return end
+    if button == "RightButton" then
+      db.sort = NextSort()
+      Rebuild()
+      if self:IsMouseOver() then HeaderTip(self) end
+      return
+    end
     db.collapsed = not db.collapsed
     GameTooltip:Hide()
     Rebuild()
   end)
   headerBtn:SetScript("OnEnter", function(self)
-    idle = 0
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddDoubleLine("Click", db.collapsed and "Show the list" or "Collapse to the header", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-    GameTooltip:AddDoubleLine("Drag", "Move", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-    GameTooltip:Show()
+    HeaderTip(self)
   end)
   headerBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
