@@ -13,7 +13,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [AudioToggle](Interface/AddOns/AudioToggle/) | `/at` switches between the headset and TV audio devices. |
 | [GrimlightAuctions_Plus](Interface/AddOns/GrimlightAuctions_Plus/) | AH tab fixes for Grimlight Auctions, plus a bridge that sends Grimlight's scan prices to Auctionator for every other addon. `/gaplus` shows status. |
 | [ForeverHunterPets_Plus](Interface/AddOns/ForeverHunterPets_Plus/) | Keeps your Beast Training filters (e.g. "Already known" off) after Forever Hunter Pets reads the window. |
-| [GuildOnline](Interface/AddOns/GuildOnline/) | Click EllesmereUI's minimap Friends Online button to pin a list of online guild members with levels and hover details. |
+| [GuildOnline](Interface/AddOns/GuildOnline/) | Click EllesmereUI's minimap Friends Online button to pin a list of online guild members with levels and hover details. Left-click whispers; right-click opens Whisper, Invite, Add Friend, Who and Ignore. |
 | [ShortStats](Interface/AddOns/ShortStats/) | Item tooltips show Equip: bonuses as short stats ("+12 Spell Power", "+1% Hit"). |
 | [Disenchantry_Plus](Interface/AddOns/Disenchantry_Plus/) | Solid backing under Disenchantry's windows; `/dplus <0-100>` sets the opacity. |
 

@@ -176,10 +176,26 @@ local function RowLeave(self)
   GameTooltip:Hide()
 end
 
+-- Our own menu built from plain social calls, so Blizzard's unit menu stays untouched.
+local function ShowMenu(owner, m)
+  if not (MenuUtil and MenuUtil.CreateContextMenu) then Invite(m.full) return end
+  local name = m.full
+  MenuUtil.CreateContextMenu(owner, function(_, root)
+    root:CreateTitle(m.short or name)
+    root:CreateButton("Whisper", function() Whisper(name) end)
+    root:CreateButton("Invite", function() Invite(name) end)
+    root:CreateButton("Add Friend", function() C_FriendList.AddFriend(name) end)
+    root:CreateButton("Who", function() C_FriendList.SendWho('n-"' .. name .. '"') end)
+    root:CreateButton("Ignore", function() C_FriendList.AddIgnore(name) end)
+  end)
+end
+
 local function RowClick(self, button)
   local m = self.member
-  if not m or button ~= "LeftButton" then return end
-  if IsShiftKeyDown() then Invite(m.full) else Whisper(m.full) end
+  if not m then return end
+  idle = 0
+  if button == "RightButton" then ShowMenu(self, m)
+  elseif IsShiftKeyDown() then Invite(m.full) else Whisper(m.full) end
 end
 
 -------------------------------------------------------------------------------
@@ -203,7 +219,7 @@ local function GetRow(i)
   if rows[i] then return rows[i] end
   local row = CreateFrame("Button", nil, panel)
   row:SetHeight(ROW_H)
-  row:RegisterForClicks("LeftButtonUp")
+  row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   row:RegisterForDrag("LeftButton")
   row.hl = row:CreateTexture(nil, "BACKGROUND")
   row.hl:SetAllPoints()
