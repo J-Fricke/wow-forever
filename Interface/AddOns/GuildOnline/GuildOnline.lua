@@ -168,10 +168,6 @@ local function RowEnter(self)
   if canOfficer and m.officerNote and m.officerNote ~= "" then
     GameTooltip:AddLine("Officer: " .. m.officerNote, 0.5, 0.9, 0.5, true)
   end
-  GameTooltip:AddLine(" ")
-  GameTooltip:AddDoubleLine("Left-click", "Whisper", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-  GameTooltip:AddDoubleLine("Shift+Left-click", "Invite", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-  GameTooltip:AddDoubleLine("Drag", "Move the list", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
   GameTooltip:Show()
 end
 
@@ -353,30 +349,17 @@ local function CreatePanel()
   headerBtn:SetScript("OnMouseDown", function() dragged = false end)
   headerBtn:SetScript("OnDragStart", DragStart)
   headerBtn:SetScript("OnDragStop", DragStop)
-  local function HeaderTip(self)
-    idle = 0
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddDoubleLine("Click", db.collapsed and "Show the list" or "Collapse to the header", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-    GameTooltip:AddDoubleLine("Right-click", "Sort by " .. SORT_LABEL[NextSort()], 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-    GameTooltip:AddDoubleLine("Drag", "Move", 0.6, 0.6, 0.6, 0.05, 0.82, 0.62)
-    GameTooltip:Show()
-  end
   headerBtn:SetScript("OnClick", function(self, button)
     if dragged then dragged = false return end
     if button == "RightButton" then
       db.sort = NextSort()
       Rebuild()
-      if self:IsMouseOver() then HeaderTip(self) end
       return
     end
     db.collapsed = not db.collapsed
-    GameTooltip:Hide()
     Rebuild()
   end)
-  headerBtn:SetScript("OnEnter", function(self)
-    HeaderTip(self)
-  end)
-  headerBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  headerBtn:SetScript("OnEnter", function() idle = 0 end)
 
   moreText = panel:CreateFontString(nil, "OVERLAY")
   moreText:SetFont(Font(), NAME_SIZE, "")

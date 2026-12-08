@@ -2,7 +2,7 @@
 ## Title: Guild Online
 ## Author: J-Fricke
 ## Notes: Click the EllesmereUI minimap Friends Online button to pin a list of online guild members: level, name, zone, with details on hover. Hides itself after a while or on the next click.
-## Version: 0.4.0
+## Version: 0.4.1
 ## Category: Quality of Life
 ## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
 ## OptionalDeps: EllesmereUIMinimap
