@@ -16,6 +16,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [GuildOnline](Interface/AddOns/GuildOnline/) | Click EllesmereUI's minimap Friends Online button to pin a list of online guild members with levels and hover details. Left-click whispers; right-click opens Whisper, Invite, Add Friend, Who and Ignore. |
 | [ShortStats](Interface/AddOns/ShortStats/) | Item tooltips show Equip: bonuses as short stats ("+12 Spell Power", "+1% Hit"). |
 | [Disenchantry_Plus](Interface/AddOns/Disenchantry_Plus/) | Solid backing under Disenchantry's windows; `/dplus <0-100>` sets the opacity. |
+| [CompareKeeper](Interface/AddOns/CompareKeeper/) | Item tooltips in addon windows (GearQuest, AH, dungeon journal) keep the game's comparison with stat changes. `/ck` toggles. |
 
 New addon: create `Interface/AddOns/<Name>/` and add it to `.gitignore`'s allow list (both the `!/Interface/AddOns/<Name>/` lines and the `!Interface/AddOns/<Name>/` line), or git will ignore it. More detail in [ADDON-DEV.md](ADDON-DEV.md).
 
