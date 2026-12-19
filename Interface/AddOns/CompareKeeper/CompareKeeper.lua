@@ -42,6 +42,18 @@ local function GameComparisonShown()
   return text ~= nil and (text == CURRENTLY_EQUIPPED or text == EQUIPPED)
 end
 
+-- Items the game won't compare (gear you wear, or nothing worn in its slot)
+-- stay without a comparison however often it's asked, and each ask redraws the
+-- tooltip. So asking stops for a hover after MAX_MISSES asks in a row that
+-- brought no comparison back.
+local MAX_MISSES = 2
+local hoverKey, misses, asked = nil, 0, false
+
+local function IsWorn(link)
+  local isEquipped = (C_Item and C_Item.IsEquippedItem) or IsEquippedItem
+  return isEquipped and isEquipped(link) and true or false
+end
+
 local elapsed = 0
 local watcher = CreateFrame("Frame")
 watcher:SetScript("OnUpdate", function(_, dt)
@@ -51,8 +63,14 @@ watcher:SetScript("OnUpdate", function(_, dt)
   if not (db and db.enabled) or InCombatLockdown() then return end
   local tt = GameTooltip
   if not tt:IsShown() or (tt.IsForbidden and tt:IsForbidden()) then return end
-  if not CompareWanted() or not GearLink(tt) then return end
-  if GameComparisonShown() then return end
+  local link = CompareWanted() and GearLink(tt)
+  if not link or IsWorn(link) then return end
+  local key = tostring(tt:GetOwner()) .. link
+  if key ~= hoverKey then hoverKey, misses, asked = key, 0, false end
+  if GameComparisonShown() then misses, asked = 0, false return end
+  if asked then misses = misses + 1 end
+  if misses >= MAX_MISSES then return end
+  asked = true
   if GameTooltip_ShowCompareItem then pcall(GameTooltip_ShowCompareItem, tt) end
 end)
 
