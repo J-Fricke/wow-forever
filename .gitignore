@@ -32,6 +32,8 @@
 !/Interface/AddOns/CompareKeeper/**
 !/Interface/AddOns/PartyOnTop/
 !/Interface/AddOns/PartyOnTop/**
+!/Interface/AddOns/Attune_Plus/
+!/Interface/AddOns/Attune_Plus/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -52,3 +54,4 @@ Interface/AddOns/*/
 !Interface/AddOns/Disenchantry_Plus/
 !Interface/AddOns/CompareKeeper/
 !Interface/AddOns/PartyOnTop/
+!Interface/AddOns/Attune_Plus/

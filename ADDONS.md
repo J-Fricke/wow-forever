@@ -19,6 +19,7 @@ Last synced with CurseForge groups: 2026-12-04.
 | **Disenchantry_Plus** | Solid backing under Disenchantry's windows so they read clearly. `/dplus <0-100>` sets the opacity (default 90). |
 | **CompareKeeper** | Keeps the game's item comparison (with stat changes) up for item tooltips in addon windows: GearQuest, the AH, the dungeon journal. `/ck` toggles. |
 | **PartyOnTop** | Party and raid member dots stay on top of addon markers (EllesmereUI Map Markers: dungeons, raids, flight points; quest icons) on the world map. |
+| **Attune_Plus** | A `<<` button beside Attune's List/Icons toggle collapses the side list; the window resizes down to 520 wide (Attune's own minimum is 1010) to sit beside the map. |
 
 ## Live
 | Addon | Role | Setup notes |

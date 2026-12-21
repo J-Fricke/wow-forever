@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Attune Plus
+## Author: J-Fricke
+## Notes: Collapse Attune's side list (button beside List/Icons) and resize the window narrower.
+## Version: 0.1.0
+## Group: Attune
+## IconTexture: Interface\Icons\inv_scroll_03
+## Dependencies: Attune
+## SavedVariables: AttunePlusDB
+
+Attune_Plus.lua
