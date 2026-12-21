@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Prepped Plus
 ## Author: J-Fricke
-## Notes: A Prepped slot panel as narrow as its item names, with names coloured by source (wearing, rep, quest, AH) and slots in red above your level.
-## Version: 0.2.0
+## Notes: Prepped's slot panel as a narrow list, "H: item name" per slot, names coloured by source.
+## Version: 0.3.0
 ## Group: Prepped
 ## Dependencies: Prepped
 ## SavedVariables: PreppedPlusDB

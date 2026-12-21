@@ -1,47 +1,43 @@
 -- Prepped Plus
 --
--- Prepped's slot panel beside the character sheet, made to sit beside the game
--- world while you grind:
---   * as narrow as the item names allow: the panel fits the longest name shown,
---     never cutting one (/pplus <160-340> sets the narrowest it goes)
---   * the item name's colour says where it comes from:
+-- Prepped's slot panel beside the character sheet, cut down to a list you can
+-- keep open while grinding, one row per slot:
+--   H: Lionheart Helm
+--   N: Mark of Fordring
+-- The slot as one or two letters, then the target item's full name.
+--   * the bar at the row's left edge shows how big the upgrade is, in item
+--     rarity colours: orange 50%+ better than what you wear, purple 30%+,
+--     blue 15%+, green 5%+, white under 5%, grey none (you wear it, or as good)
+--   * the panel is as wide as the longest name, never cutting one
+--     (/pplus <160-340> sets the narrowest it goes)
+--   * the name's colour says where it comes from:
 --       green   you're wearing it
 --       blue    a reputation reward
 --       yellow  a quest reward
 --       orange  tradable: the Auction House (bind on equip, or a tradable craft)
 --       white   a drop or vendor that binds on pickup
---   * the slot name turns red when the item's level is above yours
---   * Source lines leave out the zone or dungeon, to stay short
+--   * an item above your level shows its level in red before the name
+--   * gone: the % column, the legend and data lines, the selected slot's detail
+--     (Worn / BiS / Upgrade / Source) and the Equip best button (/prep equip)
+-- Hover a row for the item and the colour key; right-click still picks.
 -- Prepped itself is unchanged; this hooks its panel after each refresh.
 
 local PREFIX = "|cff0cd29fPrepped Plus|r "
 local P = _G.Prepped
-if not (P and P.SlotPanelUI and P.SlotPanel and P.SlotPanelUI.refresh) then return end
-local SPUI, SP = P.SlotPanelUI, P.SlotPanel
+if not (P and P.SlotPanelUI and P.SlotPanelUI.refresh) then return end
+local SPUI = P.SlotPanelUI
 
-local FONT = "Fonts\\FRIZQT__.TTF"
-local DEFAULT_MIN, MAX_WIDTH, PAD = 200, 420, 8
-local LABEL_W = 50
-
--------------------------------------------------------------------------------
--- Source lines without the place
--------------------------------------------------------------------------------
-local sourceText = SP.sourceText
-SP.sourceText = function(src, ...)
-  if type(src) == "table" and src.zone then
-    local copy = {}
-    for k, v in pairs(src) do copy[k] = v end
-    copy.zone = nil
-    src = copy
-  end
-  return sourceText(src, ...)
-end
+local DEFAULT_MIN, MAX_WIDTH, PAD, ROW_H, TITLE_H = 160, 420, 8, 18, 22
+local CODE_LEFT, CODE_W = 8, 22 -- just past the row's colour strip
+local NAME_LEFT = CODE_LEFT + CODE_W
+-- Slot codes by inventory slot.
+local CODE = { [1] = "H", [2] = "N", [3] = "S", [15] = "B", [5] = "C", [9] = "Wr", [10] = "Ha", [6] = "Wa",
+  [7] = "L", [8] = "F", [11] = "R1", [12] = "R2", [13] = "T1", [14] = "T2", [16] = "MH", [17] = "OH", [18] = "Ra" }
 
 -------------------------------------------------------------------------------
 -- Colours
 -------------------------------------------------------------------------------
 local WEARING, REP, QUEST, AH = { 0.4, 1, 0.4 }, { 0.4, 0.75, 1 }, { 1, 0.82, 0 }, { 1, 0.6, 0.2 }
-local LABEL, LABEL_HIGH = { 0.85, 0.85, 0.85 }, { 1, 0.35, 0.35 }
 
 local waiting = false
 local function Info(id)
@@ -58,11 +54,11 @@ local function RepTagged(id)
   return d and d.repTagged and d.repTagged[id]
 end
 
--- Name colour (nil: Prepped's own) and whether the item's level is above yours.
+-- Name colour (nil: Prepped's own), and the item's level when it's above yours.
 local function Look(r)
-  if not (r and r.bisID) then return nil, false end
+  if not (r and r.bisID) then return nil, nil end
   local minLevel, bindType = Info(r.bisID)
-  local high = minLevel ~= nil and minLevel > UnitLevel("player")
+  local high = minLevel ~= nil and minLevel > UnitLevel("player") and minLevel or nil
   if r.isBis then return WEARING, high end
   local src = type(r.source) == "string" and r.source or ""
   if RepTagged(r.bisID) or src:find("reputation", 1, true) or src:find(", Honored", 1, true)
@@ -74,81 +70,117 @@ local function Look(r)
   return nil, high
 end
 
+-- The upgrade: how much better the target is than what you wear, 0 to 1.
+-- Prepped's share (sim or weights) is what you wear as a part of the target.
+local RARITY = { -- { at least, r, g, b }, biggest first
+  { 0.50, 1, 0.5, 0 }, { 0.30, 0.64, 0.21, 0.93 }, { 0.15, 0, 0.44, 0.87 },
+  { 0.05, 0.12, 1, 0 }, { 0.0001, 1, 1, 1 },
+}
+local POOR = { 0.62, 0.62, 0.62 }
+local function BarColour(r)
+  if not (r and r.bisID) or r.isBis then return POOR end
+  local share = r.simShare or r.pct
+  if not share then return POOR end
+  local up = 1 - share
+  for _, t in ipairs(RARITY) do
+    if up >= t[1] then return { t[2], t[3], t[4] } end
+  end
+  return POOR
+end
+
 local function KeyLines(tip)
   tip:AddLine(" ")
   tip:AddLine("|cff66ff66wearing|r  |cff66bfffrep|r  |cffffd100quest|r  |cffff9933AH|r  white: drop", 0.7, 0.7, 0.7)
-  tip:AddLine("|cffff5959Red slot name|r: above your level", 0.7, 0.7, 0.7)
+  tip:AddLine("|cffff5959Red number|r: the item's level, above yours", 0.7, 0.7, 0.7)
+  tip:AddLine("Bar: upgrade size |cffff800050%+|r |cffa335ee30%+|r |cff0070dd15%+|r |cff1eff005%+|r |cffffffffless|r |cff9d9d9dnone|r", 0.7, 0.7, 0.7)
   tip:Show()
 end
 
 -------------------------------------------------------------------------------
--- Width: the longest row, no narrower than the minimum
+-- Cutting the panel down
 -------------------------------------------------------------------------------
-local function MinWidth() return (PreppedPlusDB and PreppedPlusDB.minWidth) or DEFAULT_MIN end
+local MinWidth = function() return (PreppedPlusDB and PreppedPlusDB.minWidth) or DEFAULT_MIN end
 
 local function Measure(fs)
   if fs.GetUnboundedStringWidth then return fs:GetUnboundedStringWidth() end
   return fs:GetStringWidth()
 end
 
-local function Wanted(panel)
-  local w = MinWidth()
+-- Prepped shows and places these on every refresh; parked in a hidden frame
+-- they stay out of sight whatever it does.
+local parking = CreateFrame("Frame")
+parking:Hide()
+
+local cut, height, sizing = false, nil, false
+local function Cut(panel)
+  if cut then return end
+  cut = true
+  for _, part in ipairs({ panel.badge, panel.legend, panel.provenance, panel.equip }) do
+    if part then part:SetParent(parking) end
+  end
+  for _, fs in ipairs(panel.detail or {}) do fs:SetParent(parking) end
+  for _, row in ipairs(panel.rows) do
+    row.strip:SetWidth(5)
+    row.label:ClearAllPoints()
+    row.label:SetPoint("LEFT", CODE_LEFT, 0)
+    row.label:SetWidth(CODE_W)
+    row.label:SetText((CODE[row.inv] or "?") .. ":")
+    row.label:SetTextColor(0.7, 0.7, 0.7)
+    row.right:SetParent(parking)
+    row.name:SetPoint("LEFT", NAME_LEFT, 0)
+    row.name:SetPoint("RIGHT", row, "RIGHT", -2, 0)
+    row:HookScript("OnEnter", function(self) if self.data and self.data.bisID then KeyLines(GameTooltip) end end)
+  end
+  panel.title:SetPoint("RIGHT", panel, "RIGHT", -PAD, 0)
+  panel.title:SetWordWrap(false)
+  -- Prepped sizes the panel for its detail lines when a slot is hovered; keep ours.
+  hooksecurefunc(panel, "SetHeight", function(self)
+    if sizing or not height then return end
+    sizing = true
+    self:SetHeight(height)
+    sizing = false
+  end)
+end
+
+local function Layout(panel)
+  waiting = false
+  panel.title:SetText("Prepped")
+  local y, w, any = -PAD - TITLE_H, MinWidth(), false
   for _, row in ipairs(panel.rows) do
     if row:IsShown() then
-      local need = LABEL_W + 6 + Measure(row.name) + 6 + Measure(row.right) + 2 + 2 * PAD
-      if need > w then w = need end
+      any = true
+      local r = row.data
+      local c, high = Look(r)
+      if c then row.name:SetTextColor(c[1], c[2], c[3]) end
+      local b = BarColour(r)
+      row.strip:SetColorTexture(b[1], b[2], b[3], 1)
+      if high then row.name:SetText("|cffff5959" .. high .. "|r " .. (row.name:GetText() or "")) end
+      row:ClearAllPoints()
+      row:SetPoint("TOPLEFT", PAD, y)
+      y = y - ROW_H
+      w = math.max(w, NAME_LEFT + Measure(row.name) + 4 + 2 * PAD)
     end
   end
-  return math.min(math.ceil(w), MAX_WIDTH)
-end
-
-local hooked, shaped = false, nil
-local function Shape(panel, w)
-  local inner = w - 2 * PAD
+  w = math.min(math.ceil(w), MAX_WIDTH)
   panel:SetWidth(w)
-  if panel.title and panel.badge then
-    panel.title:SetPoint("RIGHT", panel.badge, "LEFT", -6, 0)
-    panel.title:SetWordWrap(false)
+  for _, row in ipairs(panel.rows) do row:SetWidth(w - 2 * PAD) end
+  if panel.note then panel.note:SetWidth(w - 2 * PAD) end
+  if any then
+    height = -y + PAD
+  else
+    height = nil -- Prepped's own note ("no target...") sizes the panel
+    return
   end
-  if panel.legend then panel.legend:SetWidth(inner); panel.legend.text:SetWidth(inner) end
-  if panel.provenance then panel.provenance:SetWidth(inner) end
-  if panel.note then panel.note:SetWidth(inner) end
-  for _, fs in ipairs(panel.detail or {}) do fs:SetWidth(inner) end
-  for _, row in ipairs(panel.rows) do
-    row:SetWidth(inner)
-    if not hooked then
-      row.label:SetFont(FONT, 10, "")
-      row.label:SetWidth(LABEL_W)
-      row.name:SetPoint("LEFT", LABEL_W + 6, 0)
-      row:HookScript("OnEnter", function(self) if self.data and self.data.bisID then KeyLines(GameTooltip) end end)
-    end
-  end
-  hooked, shaped = true, w
+  sizing = true
+  panel:SetHeight(height)
+  sizing = false
 end
 
-local inHook = false
 hooksecurefunc(SPUI, "refresh", function()
-  if inHook then return end
   local panel = _G.PreppedSlotPanel
   if not (panel and panel:IsShown() and panel.rows) then return end
-  if not hooked then Shape(panel, panel:GetWidth()) end
-  waiting = false
-  for _, row in ipairs(panel.rows) do
-    if row:IsShown() then
-      local c, high = Look(row.data)
-      if c then row.name:SetTextColor(c[1], c[2], c[3]) end
-      local l = high and LABEL_HIGH or LABEL
-      row.label:SetTextColor(l[1], l[2], l[3])
-    end
-  end
-  local w = Wanted(panel)
-  if w ~= shaped then
-    Shape(panel, w)
-    -- Lay the detail lines out again at the new width.
-    inHook = true
-    SPUI.refresh()
-    inHook = false
-  end
+  Cut(panel)
+  Layout(panel)
 end)
 
 local pending = false
