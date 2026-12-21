@@ -6,7 +6,8 @@
 -- dungeon journal) ask once, so the comparison goes away on the next refresh,
 -- and GearQuest puts its own plain "Currently equipped" tooltips in its place.
 -- While an item tooltip is up and comparing is on, this asks the game again
--- whenever its comparison is missing. /ck turns it on and off.
+-- whenever its comparison is missing, and moves it out from under the
+-- cursor when it lands there. /ck turns it on and off.
 
 local PREFIX = "|cff0cd29fCompareKeeper|r "
 local INTERVAL = 0.25
@@ -54,9 +55,67 @@ local function IsWorn(link)
   return isEquipped and isEquipped(link) and true or false
 end
 
+-- The game puts the comparison beside the item tooltip, on whichever side has
+-- room. For a tooltip from a menu row (Prepped's pick menu) or a list near the
+-- screen edge, that side can be right over the list and the cursor. When the
+-- cursor is under a comparison, this moves the comparison past the hovered
+-- row and the item tooltip, to the side with room.
+local function Rect(f)
+  local l, r, b, t = f:GetLeft(), f:GetRight(), f:GetBottom(), f:GetTop()
+  if not (l and r and b and t) then return nil end
+  local s = f:GetEffectiveScale()
+  return l * s, r * s, b * s, t * s
+end
+
+local function CursorOver(f)
+  if not (f and f:IsShown()) then return false end
+  local l, r, b, t = Rect(f)
+  if not l then return false end
+  local x, y = GetCursorPosition()
+  return x >= l and x <= r and y >= b and y <= t
+end
+
+local function ClearTheCursor()
+  local s1, s2, tt = ShoppingTooltip1, ShoppingTooltip2, GameTooltip
+  if not (s1 and tt:IsShown()) then return end
+  if not (CursorOver(s1) or CursorOver(s2)) then return end
+  local tl, tr, _, tTop = Rect(tt)
+  if not tl then return end
+  -- Keep clear of the hovered row as well as the item tooltip.
+  local owner = tt:GetOwner()
+  if owner and owner ~= UIParent and owner ~= WorldFrame
+      and not (owner.IsForbidden and owner:IsForbidden()) then
+    local ol, or_ = Rect(owner)
+    if ol then tl, tr = math.min(tl, ol), math.max(tr, or_) end
+  end
+  local both = s2 and s2:IsShown()
+  local width = select(2, Rect(s1)) - Rect(s1)
+  if both then width = width + (select(2, Rect(s2)) - Rect(s2)) end
+  local screenW = UIParent:GetRight() * UIParent:GetEffectiveScale()
+  local onLeft = (Rect(s1)) < Rect(tt)
+  local leftFits, rightFits = tl - width >= 0, tr + width <= screenW
+  local goLeft
+  if onLeft then goLeft = leftFits or not rightFits else goLeft = leftFits and not rightFits end
+  if goLeft and not leftFits then return end
+  if not goLeft and not rightFits then return end
+
+  local s = s1:GetEffectiveScale()
+  s1:ClearAllPoints()
+  if goLeft then
+    s1:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", tl / s, tTop / s)
+  else
+    s1:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", tr / s, tTop / s)
+  end
+  if both then
+    s2:ClearAllPoints()
+    if goLeft then s2:SetPoint("TOPRIGHT", s1, "TOPLEFT") else s2:SetPoint("TOPLEFT", s1, "TOPRIGHT") end
+  end
+end
+
 local elapsed = 0
 local watcher = CreateFrame("Frame")
 watcher:SetScript("OnUpdate", function(_, dt)
+  if db and db.enabled then ClearTheCursor() end
   elapsed = elapsed + dt
   if elapsed < INTERVAL then return end
   elapsed = 0

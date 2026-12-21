@@ -16,7 +16,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [GuildOnline](Interface/AddOns/GuildOnline/) | Click EllesmereUI's minimap Friends Online button to pin a list of online guild members with levels and hover details. Left-click whispers; right-click opens Whisper, Invite, Add Friend, Who and Ignore. |
 | [ShortStats](Interface/AddOns/ShortStats/) | Item tooltips show Equip: bonuses as short stats ("+12 Spell Power", "+1% Hit"). |
 | [Disenchantry_Plus](Interface/AddOns/Disenchantry_Plus/) | Solid backing under Disenchantry's windows; `/dplus <0-100>` sets the opacity. |
-| [CompareKeeper](Interface/AddOns/CompareKeeper/) | Item tooltips in addon windows (GearQuest, AH, dungeon journal) keep the game's comparison with stat changes. `/ck` toggles. |
+| [CompareKeeper](Interface/AddOns/CompareKeeper/) | Item tooltips in addon windows (GearQuest, AH, dungeon journal) keep the game's comparison with stat changes, placed clear of the cursor (Prepped's pick menu). `/ck` toggles. |
 | [PartyOnTop](Interface/AddOns/PartyOnTop/) | Party and raid members stay on top of addon markers (EllesmereUI Map Markers, quest icons) on the world map. |
 | [Attune_Plus](Interface/AddOns/Attune_Plus/) | Collapse Attune's side list and resize its window narrower. |
 | [GearQuest_Plus](Interface/AddOns/GearQuest_Plus/) | Level look-ahead and a Stamina-weighted spec switch for GearQuest. |

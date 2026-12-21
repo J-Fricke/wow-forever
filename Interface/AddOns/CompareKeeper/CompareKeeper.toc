@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: CompareKeeper
 ## Author: J-Fricke
-## Notes: Keeps the game's item comparison (with stat changes) on screen for item tooltips from addon windows like GearQuest, the AH and the dungeon journal.
-## Version: 0.1.1
+## Notes: Keeps the game's item comparison (with stat changes) on screen for item tooltips from addon windows like GearQuest, the AH and the dungeon journal, and keeps it out from under the cursor.
+## Version: 0.2.0
 ## Category: Quality of Life
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## SavedVariables: CompareKeeperDB
