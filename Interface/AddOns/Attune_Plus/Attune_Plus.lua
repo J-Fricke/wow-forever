@@ -3,6 +3,7 @@
 -- A button beside Attune's List/Icons toggle collapses the side list, so the
 -- attunement steps take the whole window, and the window can be resized down
 -- to MIN_W wide (Attune's own minimum is 1010) to sit beside the world map.
+-- While collapsed, a dropdown beside the button picks from the same list.
 -- The collapsed state is remembered.
 --
 -- Attune keeps its window and tree in locals; the tree reaches us through
@@ -36,6 +37,10 @@ local function Apply()
   end
   border:SetPoint("BOTTOMRIGHT", tree.frame, "BOTTOMRIGHT")
   if button then button.text:SetText(collapsed and ">>" or "<<") end
+  if picker then
+    picker:SetShown(collapsed and true or false)
+    if collapsed then picker:Refresh() end
+  end
   -- Let the steps pane lay itself out at its new width.
   local w = tree.frame:GetWidth()
   if w and w > 0 and tree.OnWidthSet then tree:OnWidthSet(w) end
@@ -53,6 +58,76 @@ local function WrapWidth(widget)
       self.content.width = math.max(0, width - 20)
     end
   end
+end
+
+-- While the list is collapsed, a dropdown beside the button holds the same
+-- list: groups open as submenus, and picking an entry selects it as a click
+-- on the list would.
+local picker
+
+local function NodeText(node)
+  return node.text or tostring(node.value)
+end
+
+-- The selected entry's name, found by walking its path through the tree.
+local function SelectedText()
+  local status = tree and (tree.status or tree.localstatus)
+  local selected = status and status.selected
+  if not (selected and tree.tree) then return nil end
+  local nodes, text = tree.tree, nil
+  for part in tostring(selected):gmatch("[^\001]+") do
+    local found
+    for _, node in ipairs(nodes or {}) do
+      if tostring(node.value) == part then found = node break end
+    end
+    if not found then break end
+    text = NodeText(found)
+    nodes = found.children
+  end
+  return text
+end
+
+local function AddNodes(parentDesc, nodes, path)
+  for _, node in ipairs(nodes or {}) do
+    if node.visible ~= false then
+      local value = path and (path .. "\001" .. tostring(node.value)) or tostring(node.value)
+      if node.children and #node.children > 0 then
+        local sub = parentDesc:CreateButton(NodeText(node))
+        AddNodes(sub, node.children, value)
+      else
+        parentDesc:CreateButton(NodeText(node), function()
+          if tree and not node.disabled then tree:SelectByValue(value) end
+          C_Timer.After(0, function() if picker then picker:Refresh() end end)
+        end)
+      end
+    end
+  end
+end
+
+local function EnsurePicker(header)
+  if picker then return end
+  picker = CreateFrame("Button", nil, header, "BackdropTemplate")
+  picker:SetSize(220, 18)
+  picker:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+  picker:SetBackdropColor(0, 0, 0, 0.6)
+  picker:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
+  picker.text = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  picker.text:SetPoint("LEFT", 6, 0)
+  picker.text:SetPoint("RIGHT", -16, 0)
+  picker.text:SetJustifyH("LEFT")
+  picker.text:SetWordWrap(false)
+  picker.arrow = picker:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  picker.arrow:SetPoint("RIGHT", -5, 0)
+  picker.arrow:SetText("v")
+  picker.Refresh = function(self)
+    self.text:SetText(SelectedText() or "Choose...")
+  end
+  picker:SetScript("OnClick", function(self)
+    if not (tree and tree.tree and MenuUtil and MenuUtil.CreateContextMenu) then return end
+    MenuUtil.CreateContextMenu(self, function(_, root)
+      AddNodes(root, tree.tree, nil)
+    end)
+  end)
 end
 
 local function EnsureButton(widget)
@@ -74,6 +149,9 @@ local function EnsureButton(widget)
   button:ClearAllPoints()
   button:SetPoint("LEFT", header, "RIGHT", 4, 0)
   button:Show()
+  EnsurePicker(header)
+  picker:ClearAllPoints()
+  picker:SetPoint("LEFT", button, "RIGHT", 4, 0)
 end
 
 local function Lower(widget)
