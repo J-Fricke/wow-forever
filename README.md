@@ -19,6 +19,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [CompareKeeper](Interface/AddOns/CompareKeeper/) | Item tooltips in addon windows (GearQuest, AH, dungeon journal) keep the game's comparison with stat changes. `/ck` toggles. |
 | [PartyOnTop](Interface/AddOns/PartyOnTop/) | Party and raid members stay on top of addon markers (EllesmereUI Map Markers, quest icons) on the world map. |
 | [Attune_Plus](Interface/AddOns/Attune_Plus/) | Collapse Attune's side list and resize its window narrower. |
+| [GearQuest_Plus](Interface/AddOns/GearQuest_Plus/) | Level look-ahead and a Stamina-weighted spec switch for GearQuest. |
 
 New addon: create `Interface/AddOns/<Name>/` and add it to `.gitignore`'s allow list (both the `!/Interface/AddOns/<Name>/` lines and the `!Interface/AddOns/<Name>/` line), or git will ignore it. More detail in [ADDON-DEV.md](ADDON-DEV.md).
 
