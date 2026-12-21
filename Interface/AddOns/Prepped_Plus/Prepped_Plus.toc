@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Prepped Plus
 ## Author: J-Fricke
-## Notes: A narrower Prepped slot panel, colour-coded rows (wearing, quest, level too high) and short place names. /pplus <width> sets the width.
-## Version: 0.1.0
+## Notes: A Prepped slot panel as narrow as its item names, with names coloured by source (wearing, rep, quest, AH) and slots in red above your level.
+## Version: 0.2.0
 ## Group: Prepped
 ## Dependencies: Prepped
 ## SavedVariables: PreppedPlusDB

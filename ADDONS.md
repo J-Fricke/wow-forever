@@ -21,7 +21,7 @@ Last synced with CurseForge groups: 2026-12-04.
 | **PartyOnTop** | Party and raid member dots stay on top of addon markers (EllesmereUI Map Markers: dungeons, raids, flight points; quest icons) on the world map. |
 | **Attune_Plus** | A `<<` button beside Attune's List/Icons toggle collapses the side list, with a dropdown of the same list while collapsed; the window resizes down to 520 wide (Attune's own minimum is 1010) to sit beside the map. |
 | **GearQuest_Plus** | Beside GearQuest's spec picker: `[-] Lv [+]` previews the hunt list at other levels (Shift: 5; right-click the level to return), and **Sta+** switches to a "+Sta" copy of your spec with Stamina ×1.5 (`/gqp sta <1-3>` changes it). |
-| **Prepped_Plus** | Prepped's slot panel at 250 wide (`/pplus <200-340>`), row names coloured green (wearing), red (above your level) or yellow (quest), and short place names in Source lines (BD, Strat, STV). |
+| **Prepped_Plus** | Prepped's slot panel as narrow as its longest item name (never cut; `/pplus <160-340>` sets the narrowest), names coloured by source (green wearing, blue rep, yellow quest, orange AH), slot names red above your level, Source lines without the zone. |
 
 ## Live
 | Addon | Role | Setup notes |
