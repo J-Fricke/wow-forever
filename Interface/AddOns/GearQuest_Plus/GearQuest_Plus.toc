@@ -2,7 +2,7 @@
 ## Title: GearQuest Plus
 ## Author: J-Fricke
 ## Notes: Level look-ahead and a Stamina-weighted spec switch beside GearQuest's spec picker.
-## Version: 0.1.0
+## Version: 0.1.1
 ## Group: GearQuestForever
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
 ## Dependencies: GearQuestForever

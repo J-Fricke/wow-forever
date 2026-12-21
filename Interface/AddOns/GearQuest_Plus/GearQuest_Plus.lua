@@ -68,19 +68,32 @@ local function StaName(classFile, base)
   return label:sub(1, NAME_LIMIT - #SUFFIX) .. SUFFIX
 end
 
--- Survival weights on top of the spec's own: Stamina at 0.6 of the main
--- stat (the largest of Strength, Agility, Spell power, Healing), 10 Health as
--- 1 Stamina, Armor doubled. Each only goes up from the spec's own number.
+-- Survival weights on top of the spec's own, scaled from that spec's own
+-- Stamina number so each class keeps its shape: Stamina x3, held at or under
+-- 0.75 of the main stat (the largest of Strength, Agility, Spell power,
+-- Healing), and never below the spec's own. 10 Health counts as 1 Stamina;
+-- Armor is doubled. Beast Mastery: 0.1 -> 0.3 (AP is 0.4). Arms: 0.25 ->
+-- 0.75 (Strength 1). Protection keeps its own 0.9.
+local STA_MULT, STA_CEIL, ARMOR_MULT = 3, 0.75, 2
+
 local function StaOverrides(classFile, base)
   local shipped = GQ.Custom:Shipped(classFile, base)
   local w = shipped and shipped.weights or {}
-  local main = math.max(w.str or 0, w.agi or 0, w.sp or 0, w.heal or 0, 1)
-  local sta = math.max(w.sta or 0, 0.6 * main)
+  local own = w.sta or 0
+  local main = math.max(w.str or 0, w.agi or 0, w.sp or 0, w.heal or 0)
+  local sta = math.max(own, math.min(own * STA_MULT, STA_CEIL * main))
+  sta = math.floor(sta * 100 + 0.5) / 100
   return {
     sta = sta,
     health = math.max(w.health or 0, sta / 10),
-    armor = (w.armor or 0) * 2,
+    armor = (w.armor or 0) * ARMOR_MULT,
   }
+end
+
+local function SameOverrides(a, b)
+  for k, v in pairs(a) do if b[k] ~= v then return false end end
+  for k in pairs(b) do if a[k] == nil then return false end end
+  return true
 end
 
 local building = false
@@ -100,20 +113,34 @@ local function ToggleSta()
   if IsStaSpec(rec) then UseSpec(classFile, base) return end
 
   local name = StaName(classFile, base)
+  local wanted = StaOverrides(classFile, base)
   local existing = GQ.Custom:FindByName(classFile, name)
-  if existing then UseSpec(classFile, existing) return end
-
-  local store = GQ.Custom:Store()
-  if not store then print(PREFIX .. "GearQuest's save isn't ready yet.") return end
-  store[classFile] = store[classFile] or {}
-  local list = store[classFile]
-  local highest = 0
-  for i = 1, #list do
-    local n = tonumber((list[i].id or ""):match("^c:(%d+)$"))
-    if n and n > highest then highest = n end
+  local existingRec = existing and GQ.Custom:Get(classFile, existing)
+  if existingRec and SameOverrides(existingRec.overrides or {}, wanted) then
+    UseSpec(classFile, existing)
+    return
   end
-  local id = "c:" .. (highest + 1)
-  list[#list + 1] = { id = id, name = name, base = base, overrides = StaOverrides(classFile, base) }
+
+  local id
+  if existingRec then
+    -- Made under earlier numbers: same spec, new numbers, scored again.
+    existingRec.overrides = wanted
+    id = existing
+    if GQ.Custom._built then GQ.Custom._built[id] = nil end
+    if GQ.Custom._failed then GQ.Custom._failed[id] = nil end
+  else
+    local store = GQ.Custom:Store()
+    if not store then print(PREFIX .. "GearQuest's save isn't ready yet.") return end
+    store[classFile] = store[classFile] or {}
+    local list = store[classFile]
+    local highest = 0
+    for i = 1, #list do
+      local n = tonumber((list[i].id or ""):match("^c:(%d+)$"))
+      if n and n > highest then highest = n end
+    end
+    id = "c:" .. (highest + 1)
+    list[#list + 1] = { id = id, name = name, base = base, overrides = wanted }
+  end
   if GQ.Data and GQ.Data.EnsureClassLoaded and not (GQ.Data.IsClassExpanded and GQ.Data:IsClassExpanded(classFile)) then
     GQ.Data:EnsureClassLoaded(classFile)
   end
