@@ -61,8 +61,8 @@ local function WrapWidth(widget)
 end
 
 -- While the list is collapsed, a dropdown beside the button holds the same
--- list: groups open as submenus, and picking an entry selects it as a click
--- on the list would.
+-- list, flat and scrolling; picking an entry selects it as a click on the
+-- list would.
 local picker
 
 local function NodeText(node)
@@ -87,18 +87,31 @@ local function SelectedText()
   return text
 end
 
-local function AddNodes(parentDesc, nodes, path)
+-- One flat list, laid out as the side list is: headings for the expansion
+-- and group levels, entries indented under them, the open one marked.
+local INDENT = "    "
+local function AddNodes(root, nodes, path, depth)
   for _, node in ipairs(nodes or {}) do
     if node.visible ~= false then
       local value = path and (path .. "\001" .. tostring(node.value)) or tostring(node.value)
+      local pad = INDENT:rep(depth)
       if node.children and #node.children > 0 then
-        local sub = parentDesc:CreateButton(NodeText(node))
-        AddNodes(sub, node.children, value)
+        if depth == 0 then
+          root:CreateTitle(NodeText(node))
+        else
+          root:CreateTitle(pad .. "|cffb0b0b0" .. NodeText(node) .. "|r")
+        end
+        AddNodes(root, node.children, value, depth + 1)
       else
-        parentDesc:CreateButton(NodeText(node), function()
-          if tree and not node.disabled then tree:SelectByValue(value) end
-          C_Timer.After(0, function() if picker then picker:Refresh() end end)
-        end)
+        root:CreateRadio(pad .. NodeText(node),
+          function()
+            local status = tree and (tree.status or tree.localstatus)
+            return status and status.selected == value
+          end,
+          function()
+            if tree and not node.disabled then tree:SelectByValue(value) end
+            C_Timer.After(0, function() if picker then picker:Refresh() end end)
+          end)
       end
     end
   end
@@ -125,7 +138,8 @@ local function EnsurePicker(header)
   picker:SetScript("OnClick", function(self)
     if not (tree and tree.tree and MenuUtil and MenuUtil.CreateContextMenu) then return end
     MenuUtil.CreateContextMenu(self, function(_, root)
-      AddNodes(root, tree.tree, nil)
+      if root.SetScrollMode then root:SetScrollMode(UIParent:GetHeight() * 0.6) end
+      AddNodes(root, tree.tree, nil, 0)
     end)
   end)
 end
