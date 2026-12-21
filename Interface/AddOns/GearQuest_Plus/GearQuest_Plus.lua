@@ -6,9 +6,9 @@
 --                  to your own character. Uses GearQuest's own preview mode
 --                  (the /gq level command), with your class and faction.
 --   Sta+           switches to a copy of your spec (GearQuest's custom spec,
---                  named "<spec> +Sta") that weighs Stamina, Health and Armor
---                  for staying alive, and back. The first switch scores the
---                  list once, as saving a custom spec does.
+--                  named "<spec> +Sta") with Stamina weighted a little more
+--                  (x1.5 by default, /gqp sta <1-3>), and back. The first
+--                  switch scores the list once, as saving a custom spec does.
 
 local PREFIX = "|cff66ccffGearQuest Plus|r "
 local SUFFIX = " +Sta"
@@ -68,26 +68,21 @@ local function StaName(classFile, base)
   return label:sub(1, NAME_LIMIT - #SUFFIX) .. SUFFIX
 end
 
--- Survival weights on top of the spec's own, scaled from that spec's own
--- Stamina number so each class keeps its shape: Stamina x3, held at or under
--- 0.75 of the main stat (the largest of Strength, Agility, Spell power,
--- Healing), and never below the spec's own. 10 Health counts as 1 Stamina;
--- Armor is doubled. Beast Mastery: 0.1 -> 0.3 (AP is 0.4). Arms: 0.25 ->
--- 0.75 (Strength 1). Protection keeps its own 0.9.
-local STA_MULT, STA_CEIL, ARMOR_MULT = 3, 0.75, 2
+-- Sta+ is the spec's own weights with Stamina multiplied by db.staMult
+-- (default 1.5: Beast Mastery 0.1 -> 0.15). Everything else stays GearQuest's.
+-- /gqp sta <1-3> changes the multiplier; the next Sta+ click rescores.
+local DEFAULT_MULT = 1.5
+
+local function StaMult()
+  local m = GearQuestPlusDB and tonumber(GearQuestPlusDB.staMult)
+  return m or DEFAULT_MULT
+end
 
 local function StaOverrides(classFile, base)
   local shipped = GQ.Custom:Shipped(classFile, base)
   local w = shipped and shipped.weights or {}
-  local own = w.sta or 0
-  local main = math.max(w.str or 0, w.agi or 0, w.sp or 0, w.heal or 0)
-  local sta = math.max(own, math.min(own * STA_MULT, STA_CEIL * main))
-  sta = math.floor(sta * 100 + 0.5) / 100
-  return {
-    sta = sta,
-    health = math.max(w.health or 0, sta / 10),
-    armor = (w.armor or 0) * ARMOR_MULT,
-  }
+  local sta = (w.sta or 0) * StaMult()
+  return { sta = math.floor(sta * 1000 + 0.5) / 1000 }
 end
 
 local function SameOverrides(a, b)
@@ -153,7 +148,7 @@ local function ToggleSta()
       Update()
       return
     end
-    print(PREFIX .. "made " .. name .. ". Sta+ switches between it and " .. (GQ.Custom:Shipped(classFile, base) or {}).label .. ".")
+    print(PREFIX .. "scored " .. name .. ". Sta+ switches between it and " .. (GQ.Custom:Shipped(classFile, base) or {}).label .. ".")
     UseSpec(classFile, id)
   end, true)
 end
@@ -207,7 +202,7 @@ local function Build(control)
   bar.sta:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
   bar.sta:SetScript("OnClick", ToggleSta)
   bar.sta:SetScript("OnEnter", function(self)
-    Tip(self, { "Stamina-weighted spec", "Switches to a copy of your spec that also values Stamina, Health and Armor, for staying alive; click again to switch back." })
+    Tip(self, { "Stamina-weighted spec", ("Switches to a copy of your spec with Stamina x%s; click again to switch back. /gqp sta <1-3> changes it."):format(StaMult()) })
   end)
   bar.sta:SetScript("OnLeave", GameTooltip_Hide)
 
@@ -267,3 +262,15 @@ events:SetScript("OnEvent", function()
   finder = C_Timer.NewTicker(1, Find)
   Find()
 end)
+
+SLASH_GEARQUESTPLUS1 = "/gqp"
+SlashCmdList.GEARQUESTPLUS = function(msg)
+  GearQuestPlusDB = GearQuestPlusDB or {}
+  local n = tonumber((msg or ""):match("^%s*sta%s+([%d%.]+)"))
+  if n and n >= 1 and n <= 3 then
+    GearQuestPlusDB.staMult = n
+    print(PREFIX .. ("Sta+ weighs Stamina x%s. Click Sta+ (off, then on) to rescore."):format(n))
+  else
+    print(PREFIX .. ("/gqp sta <1-3> sets how much more Sta+ weighs Stamina (now x%s)."):format(StaMult()))
+  end
+end
