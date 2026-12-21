@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: PartyOnTop
+## Author: J-Fricke
+## Notes: Party and raid members stay on top of addon markers (dungeons, quests) on the world map.
+## Version: 0.1.0
+## Category: Map
+## IconTexture: Interface\Icons\INV_Misc_GroupLooking
+
+PartyOnTop.lua
