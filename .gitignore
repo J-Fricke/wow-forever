@@ -36,6 +36,8 @@
 !/Interface/AddOns/Attune_Plus/**
 !/Interface/AddOns/GearQuest_Plus/
 !/Interface/AddOns/GearQuest_Plus/**
+!/Interface/AddOns/Prepped_Plus/
+!/Interface/AddOns/Prepped_Plus/**
 !/Interface/Fonts/
 
 # Ignore game-generated files and player state
@@ -58,3 +60,4 @@ Interface/AddOns/*/
 !Interface/AddOns/PartyOnTop/
 !Interface/AddOns/Attune_Plus/
 !Interface/AddOns/GearQuest_Plus/
+!Interface/AddOns/Prepped_Plus/

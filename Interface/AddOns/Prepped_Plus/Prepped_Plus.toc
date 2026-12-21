@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Prepped Plus
+## Author: J-Fricke
+## Notes: A narrower Prepped slot panel, colour-coded rows (wearing, quest, level too high) and short place names. /pplus <width> sets the width.
+## Version: 0.1.0
+## Group: Prepped
+## Dependencies: Prepped
+## SavedVariables: PreppedPlusDB
+
+Prepped_Plus.lua
