@@ -17,7 +17,7 @@ Personal addons and notes for **WoW: Forever**. The repo root is the WoW: Foreve
 | [ShortStats](Interface/AddOns/ShortStats/) | Item tooltips show Equip: bonuses as short stats ("+12 Spell Power", "+1% Hit"). |
 | [Disenchantry_Plus](Interface/AddOns/Disenchantry_Plus/) | Solid backing under Disenchantry's windows; `/dplus <0-100>` sets the opacity. |
 | [CompareKeeper](Interface/AddOns/CompareKeeper/) | Item tooltips in addon windows (GearQuest, AH, dungeon journal) keep the game's comparison with stat changes. `/ck` toggles. |
-| [PartyOnTop](Interface/AddOns/PartyOnTop/) | Party and raid members stay on top of addon markers (dungeons, quests) on the world map. |
+| [PartyOnTop](Interface/AddOns/PartyOnTop/) | Party and raid members stay on top of addon markers (EllesmereUI Map Markers, quest icons) on the world map. |
 
 New addon: create `Interface/AddOns/<Name>/` and add it to `.gitignore`'s allow list (both the `!/Interface/AddOns/<Name>/` lines and the `!Interface/AddOns/<Name>/` line), or git will ignore it. More detail in [ADDON-DEV.md](ADDON-DEV.md).
 

@@ -1,7 +1,9 @@
 -- PartyOnTop
 --
--- Addon map markers (Forever++'s dungeons and raids, quest icons) can sit at a
--- frame level above the world map's party and raid member dots. While the map
+-- Addon map markers can sit at a frame level above the world map's party and
+-- raid member dots: EllesmereUI Forever Essentials' Map Markers (dungeons,
+-- raids, flight points, transports) put their layer at the map-link level,
+-- which is above the group members. While the map
 -- is open, this keeps the group member layer one level above the highest
 -- addon marker, so your group is always drawn on top.
 
@@ -21,15 +23,29 @@ local function GroupPins()
 end
 
 -- Highest frame level among shown canvas frames that aren't the map's own
--- pins (the map tags its pins with pinTemplate), counting one child level for
--- markers that draw a ring in a frame above their icon.
+-- pins (the map tags its pins with pinTemplate), with their child frames
+-- (marker layers hold their pins as children) two levels down.
+local function Deepest(f, depth)
+  local top = f:GetFrameLevel()
+  if depth > 0 and f:GetNumChildren() > 0 then
+    local kids = { f:GetChildren() }
+    for i = 1, #kids do
+      if kids[i]:IsShown() then
+        local level = Deepest(kids[i], depth - 1)
+        if level > top then top = level end
+      end
+    end
+  end
+  return top
+end
+
 local function TopAddonLevel(canvas)
   local top = 0
   local kids = { canvas:GetChildren() }
   for i = 1, #kids do
     local f = kids[i]
     if not f.pinTemplate and f:IsShown() then
-      local level = f:GetFrameLevel() + (f:GetNumChildren() > 0 and 1 or 0)
+      local level = Deepest(f, 2)
       if level > top then top = level end
     end
   end
