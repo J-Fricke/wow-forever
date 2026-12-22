@@ -18,7 +18,7 @@
 --       orange  tradable: the Auction House (bind on equip, or a tradable craft)
 --       white   a drop or vendor that binds on pickup
 --   * an item above your level shows its level in red before the name
---   * a one-line key for the name colours under the list
+--   * under the list, a one-line key for the bar colours, then one for the names
 --   * gone: the % column, Prepped's legend and data lines, the selected slot's
 --     detail (Worn / BiS / Upgrade / Source) and Equip best (/prep equip)
 -- Hover a row for the item; right-click still picks.
@@ -110,6 +110,7 @@ local function BarColours(rows)
   return out
 end
 
+local BAR_LEGEND = "Upgrade: |cffff8000biggest|r |cffa335ee>|r |cff0070dd>|r |cff1eff00>|r |cffffffffsmallest|r  |cff4d4d4dnone|r"
 local LEGEND = "|cff66ff66wearing|r  |cff66bfffrep|r  |cffffd100quest|r  |cffff9933AH|r  drop"
 
 -------------------------------------------------------------------------------
@@ -147,6 +148,10 @@ local function Cut(panel)
     row.name:SetPoint("LEFT", NAME_LEFT, 0)
     row.name:SetPoint("RIGHT", row, "RIGHT", -2, 0)
   end
+  panel.ppBars = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  panel.ppBars:SetTextColor(0.7, 0.7, 0.7)
+  panel.ppBars:SetJustifyH("LEFT")
+  panel.ppBars:SetText(BAR_LEGEND)
   panel.ppLegend = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   panel.ppLegend:SetTextColor(1, 1, 1)
   panel.ppLegend:SetJustifyH("LEFT")
@@ -182,16 +187,20 @@ local function Layout(panel)
       w = math.max(w, NAME_LEFT + Measure(row.name) + 4 + 2 * PAD)
     end
   end
-  if any then w = math.max(w, Measure(panel.ppLegend) + 2 * PAD) end
+  if any then w = math.max(w, Measure(panel.ppLegend) + 2 * PAD, Measure(panel.ppBars) + 2 * PAD) end
   w = math.min(math.ceil(w), MAX_WIDTH)
   panel:SetWidth(w)
   for _, row in ipairs(panel.rows) do row:SetWidth(w - 2 * PAD) end
   if panel.note then panel.note:SetWidth(w - 2 * PAD) end
   panel.ppLegend:SetShown(any)
+  panel.ppBars:SetShown(any)
   if any then
+    panel.ppBars:ClearAllPoints()
+    panel.ppBars:SetPoint("TOPLEFT", PAD, y - 4)
+    y = y - 4 - (panel.ppBars:GetStringHeight() or 12)
     panel.ppLegend:ClearAllPoints()
-    panel.ppLegend:SetPoint("TOPLEFT", PAD, y - 4)
-    y = y - 4 - (panel.ppLegend:GetStringHeight() or 12)
+    panel.ppLegend:SetPoint("TOPLEFT", PAD, y - 2)
+    y = y - 2 - (panel.ppLegend:GetStringHeight() or 12)
     height = -y + PAD
   else
     height = nil -- Prepped's own note ("no target...") sizes the panel
