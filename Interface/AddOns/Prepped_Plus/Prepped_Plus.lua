@@ -5,9 +5,9 @@
 --   H: Lionheart Helm
 --   N: Mark of Fordring
 -- The slot as one or two letters, then the target item's full name.
---   * the bar at the row's left edge shows how big the upgrade is, in item
---     rarity colours: orange 50%+ better than what you wear, purple 30%+,
---     blue 15%+, green 5%+, white under 5%, grey none (you wear it, or as good)
+--   * the bar at the row's left edge ranks the upgrades against each other, in
+--     item rarity colours: orange the biggest, then purple, blue, green, white;
+--     grey no upgrade (you wear it, or as good)
 --   * the panel is as wide as the longest name, never cutting one
 --     (/pplus <160-340> sets the narrowest it goes)
 --   * the name's colour says where it comes from:
@@ -28,7 +28,7 @@ if not (P and P.SlotPanelUI and P.SlotPanelUI.refresh) then return end
 local SPUI = P.SlotPanelUI
 
 local DEFAULT_MIN, MAX_WIDTH, PAD, ROW_H, TITLE_H = 160, 420, 8, 18, 22
-local CODE_LEFT, CODE_W = 8, 22 -- just past the row's colour strip
+local CODE_LEFT, CODE_W = 8, 28 -- just past the row's colour strip
 local NAME_LEFT = CODE_LEFT + CODE_W
 -- Slot codes by inventory slot.
 local CODE = { [1] = "H", [2] = "N", [3] = "S", [15] = "B", [5] = "C", [9] = "Wr", [10] = "Ha", [6] = "Wa",
@@ -70,29 +70,39 @@ local function Look(r)
   return nil, high
 end
 
--- The upgrade: how much better the target is than what you wear, 0 to 1.
--- Prepped's share (sim or weights) is what you wear as a part of the target.
-local RARITY = { -- { at least, r, g, b }, biggest first
-  { 0.50, 1, 0.5, 0 }, { 0.30, 0.64, 0.21, 0.93 }, { 0.15, 0, 0.44, 0.87 },
-  { 0.05, 0.12, 1, 0 }, { 0.0001, 1, 1, 1 },
-}
+-- How much a row's target adds over what you wear: Prepped's readiness gain
+-- (weighted across slots, so slots compare), else the slot's own shortfall.
+local function Upgrade(r)
+  if not (r and r.bisID) or r.isBis or r.simTie then return 0 end
+  if r.gain then return r.gain end
+  local share = r.pct or r.simShare
+  return share and math.max(1 - share, 0) or 0
+end
+
+-- Rarity colours, biggest upgrade first; grey for none.
+local RANKS = { { 1, 0.5, 0 }, { 0.64, 0.21, 0.93 }, { 0, 0.44, 0.87 }, { 0.12, 1, 0 }, { 1, 1, 1 } }
 local POOR = { 0.62, 0.62, 0.62 }
-local function BarColour(r)
-  if not (r and r.bisID) or r.isBis then return POOR end
-  local share = r.simShare or r.pct
-  if not share then return POOR end
-  local up = 1 - share
-  for _, t in ipairs(RARITY) do
-    if up >= t[1] then return { t[2], t[3], t[4] } end
+
+-- { [row] = colour }: the rows with an upgrade, biggest first, split into five
+-- even bands (orange, purple, blue, green, white).
+local function BarColours(rows)
+  local list, out = {}, {}
+  for _, row in ipairs(rows) do
+    local up = row:IsShown() and Upgrade(row.data) or 0
+    if up > 0 then list[#list + 1] = { row = row, up = up } else out[row] = POOR end
   end
-  return POOR
+  table.sort(list, function(x, y) return x.up > y.up end)
+  for i, e in ipairs(list) do
+    out[e.row] = RANKS[math.min(#RANKS, math.floor((i - 1) * #RANKS / #list) + 1)]
+  end
+  return out
 end
 
 local function KeyLines(tip)
   tip:AddLine(" ")
   tip:AddLine("|cff66ff66wearing|r  |cff66bfffrep|r  |cffffd100quest|r  |cffff9933AH|r  white: drop", 0.7, 0.7, 0.7)
   tip:AddLine("|cffff5959Red number|r: the item's level, above yours", 0.7, 0.7, 0.7)
-  tip:AddLine("Bar: upgrade size |cffff800050%+|r |cffa335ee30%+|r |cff0070dd15%+|r |cff1eff005%+|r |cffffffffless|r |cff9d9d9dnone|r", 0.7, 0.7, 0.7)
+  tip:AddLine("Bar: biggest upgrade |cffff8000orange|r |cffa335eepurple|r |cff0070ddblue|r |cff1eff00green|r |cffffffffwhite|r, |cff9d9d9dgrey|r none", 0.7, 0.7, 0.7)
   tip:Show()
 end
 
@@ -124,6 +134,7 @@ local function Cut(panel)
     row.label:ClearAllPoints()
     row.label:SetPoint("LEFT", CODE_LEFT, 0)
     row.label:SetWidth(CODE_W)
+    row.label:SetWordWrap(false)
     row.label:SetText((CODE[row.inv] or "?") .. ":")
     row.label:SetTextColor(0.7, 0.7, 0.7)
     row.right:SetParent(parking)
@@ -146,13 +157,14 @@ local function Layout(panel)
   waiting = false
   panel.title:SetText("Prepped")
   local y, w, any = -PAD - TITLE_H, MinWidth(), false
+  local bars = BarColours(panel.rows)
   for _, row in ipairs(panel.rows) do
     if row:IsShown() then
       any = true
       local r = row.data
       local c, high = Look(r)
       if c then row.name:SetTextColor(c[1], c[2], c[3]) end
-      local b = BarColour(r)
+      local b = bars[row] or POOR
       row.strip:SetColorTexture(b[1], b[2], b[3], 1)
       if high then row.name:SetText("|cffff5959" .. high .. "|r " .. (row.name:GetText() or "")) end
       row:ClearAllPoints()
@@ -202,6 +214,19 @@ end)
 SLASH_PREPPEDPLUS1 = "/pplus"
 SlashCmdList.PREPPEDPLUS = function(msg)
   PreppedPlusDB = PreppedPlusDB or {}
+  if (msg or ""):lower():match("^%s*bars") then
+    -- Each row's upgrade figures, to check the bar colours.
+    local panel = _G.PreppedSlotPanel
+    if not (panel and panel.rows) then print(PREFIX .. "open the character sheet first.") return end
+    for _, row in ipairs(panel.rows) do
+      local r = row:IsShown() and row.data
+      if r then
+        print(("%s %s: gain %s, share %s, sim share %s -> %.3f"):format(CODE[row.inv] or "?", tostring(r.bisName),
+          tostring(r.gain), tostring(r.pct), tostring(r.simShare), Upgrade(r)))
+      end
+    end
+    return
+  end
   local n = tonumber(msg)
   if n and n >= 160 and n <= 340 then
     PreppedPlusDB.minWidth = math.floor(n + 0.5)
