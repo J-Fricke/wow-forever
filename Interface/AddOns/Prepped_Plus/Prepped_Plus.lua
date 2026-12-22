@@ -7,7 +7,8 @@
 -- The slot as one or two letters, then the target item's full name.
 --   * the bar at the row's left edge ranks the upgrades against each other, in
 --     item rarity colours: orange the biggest, then purple, blue, green, white;
---     grey no upgrade (you wear it, or as good)
+--     dark grey no upgrade (you wear it, or as good). Below 60 Prepped shows
+--     no gain, so the upgrade is the target's score less the worn item's.
 --   * the panel is as wide as the longest name, never cutting one
 --     (/pplus <160-340> sets the narrowest it goes)
 --   * the name's colour says where it comes from:
@@ -17,9 +18,10 @@
 --       orange  tradable: the Auction House (bind on equip, or a tradable craft)
 --       white   a drop or vendor that binds on pickup
 --   * an item above your level shows its level in red before the name
---   * gone: the % column, the legend and data lines, the selected slot's detail
---     (Worn / BiS / Upgrade / Source) and the Equip best button (/prep equip)
--- Hover a row for the item and the colour key; right-click still picks.
+--   * a one-line key for the name colours under the list
+--   * gone: the % column, Prepped's legend and data lines, the selected slot's
+--     detail (Worn / BiS / Upgrade / Source) and Equip best (/prep equip)
+-- Hover a row for the item; right-click still picks.
 -- Prepped itself is unchanged; this hooks its panel after each refresh.
 
 local PREFIX = "|cff0cd29fPrepped Plus|r "
@@ -70,25 +72,35 @@ local function Look(r)
   return nil, high
 end
 
--- How much a row's target adds over what you wear: Prepped's readiness gain
--- (weighted across slots, so slots compare), else the slot's own shortfall.
-local function Upgrade(r)
+-- How much a row's target adds over what you wear. At 60, Prepped's readiness
+-- gain. Below 60 Prepped shows no gain, so it's the target's score less the
+-- worn item's, from the same level-60 scoring Prepped ranks the targets with.
+local function Upgrade(r, inv)
   if not (r and r.bisID) or r.isBis or r.simTie then return 0 end
   if r.gain then return r.gain end
-  local share = r.pct or r.simShare
-  return share and math.max(1 - share, 0) or 0
+  local view = P.Core and P.Core.view
+  local sd = view and view.slotData
+  if not (sd and sd.bis) then return 0 end
+  local target
+  for _, b in pairs(sd.bis) do
+    if type(b) == "table" and b.id == r.bisID then target = b break end
+  end
+  if not (target and target.points) then return 0 end
+  local w = sd.worn and sd.worn[inv]
+  local worn = (w and not w.unread and w.points) or 0
+  return math.max(target.points - worn, 0)
 end
 
 -- Rarity colours, biggest upgrade first; grey for none.
 local RANKS = { { 1, 0.5, 0 }, { 0.64, 0.21, 0.93 }, { 0, 0.44, 0.87 }, { 0.12, 1, 0 }, { 1, 1, 1 } }
-local POOR = { 0.62, 0.62, 0.62 }
+local POOR = { 0.3, 0.3, 0.3 }
 
 -- { [row] = colour }: the rows with an upgrade, biggest first, split into five
 -- even bands (orange, purple, blue, green, white).
 local function BarColours(rows)
   local list, out = {}, {}
   for _, row in ipairs(rows) do
-    local up = row:IsShown() and Upgrade(row.data) or 0
+    local up = row:IsShown() and Upgrade(row.data, row.inv) or 0
     if up > 0 then list[#list + 1] = { row = row, up = up } else out[row] = POOR end
   end
   table.sort(list, function(x, y) return x.up > y.up end)
@@ -98,13 +110,7 @@ local function BarColours(rows)
   return out
 end
 
-local function KeyLines(tip)
-  tip:AddLine(" ")
-  tip:AddLine("|cff66ff66wearing|r  |cff66bfffrep|r  |cffffd100quest|r  |cffff9933AH|r  white: drop", 0.7, 0.7, 0.7)
-  tip:AddLine("|cffff5959Red number|r: the item's level, above yours", 0.7, 0.7, 0.7)
-  tip:AddLine("Bar: biggest upgrade |cffff8000orange|r |cffa335eepurple|r |cff0070ddblue|r |cff1eff00green|r |cffffffffwhite|r, |cff9d9d9dgrey|r none", 0.7, 0.7, 0.7)
-  tip:Show()
-end
+local LEGEND = "|cff66ff66wearing|r  |cff66bfffrep|r  |cffffd100quest|r  |cffff9933AH|r  drop"
 
 -------------------------------------------------------------------------------
 -- Cutting the panel down
@@ -140,8 +146,11 @@ local function Cut(panel)
     row.right:SetParent(parking)
     row.name:SetPoint("LEFT", NAME_LEFT, 0)
     row.name:SetPoint("RIGHT", row, "RIGHT", -2, 0)
-    row:HookScript("OnEnter", function(self) if self.data and self.data.bisID then KeyLines(GameTooltip) end end)
   end
+  panel.ppLegend = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  panel.ppLegend:SetTextColor(1, 1, 1)
+  panel.ppLegend:SetJustifyH("LEFT")
+  panel.ppLegend:SetText(LEGEND)
   panel.title:SetPoint("RIGHT", panel, "RIGHT", -PAD, 0)
   panel.title:SetWordWrap(false)
   -- Prepped sizes the panel for its detail lines when a slot is hovered; keep ours.
@@ -173,11 +182,16 @@ local function Layout(panel)
       w = math.max(w, NAME_LEFT + Measure(row.name) + 4 + 2 * PAD)
     end
   end
+  if any then w = math.max(w, Measure(panel.ppLegend) + 2 * PAD) end
   w = math.min(math.ceil(w), MAX_WIDTH)
   panel:SetWidth(w)
   for _, row in ipairs(panel.rows) do row:SetWidth(w - 2 * PAD) end
   if panel.note then panel.note:SetWidth(w - 2 * PAD) end
+  panel.ppLegend:SetShown(any)
   if any then
+    panel.ppLegend:ClearAllPoints()
+    panel.ppLegend:SetPoint("TOPLEFT", PAD, y - 4)
+    y = y - 4 - (panel.ppLegend:GetStringHeight() or 12)
     height = -y + PAD
   else
     height = nil -- Prepped's own note ("no target...") sizes the panel
@@ -222,7 +236,7 @@ SlashCmdList.PREPPEDPLUS = function(msg)
       local r = row:IsShown() and row.data
       if r then
         print(("%s %s: gain %s, share %s, sim share %s -> %.3f"):format(CODE[row.inv] or "?", tostring(r.bisName),
-          tostring(r.gain), tostring(r.pct), tostring(r.simShare), Upgrade(r)))
+          tostring(r.gain), tostring(r.pct), tostring(r.simShare), Upgrade(r, row.inv)))
       end
     end
     return
